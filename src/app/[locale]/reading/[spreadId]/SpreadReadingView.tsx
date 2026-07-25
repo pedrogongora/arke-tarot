@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { notFound } from 'next/navigation';
 import { getSpread } from '@/data/spreads';
@@ -37,6 +37,11 @@ export function SpreadReadingView({ spreadId }: SpreadReadingViewProps) {
 
   const [showAddCardDialog, setShowAddCardDialog] = useState(false);
   const [pendingLabel, setPendingLabel] = useState('');
+  const labelInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (showAddCardDialog) labelInputRef.current?.focus();
+  }, [showAddCardDialog]);
 
   useEffect(() => {
     if (!activeReading || activeReading.spreadId !== spreadId) {
@@ -67,13 +72,28 @@ export function SpreadReadingView({ spreadId }: SpreadReadingViewProps) {
     setDrawnCount(spread.positions.length);
   };
 
-  const handleAddFreeReadingCard = () => {
+  const addFreeReadingCard = () => {
     if (!spread?.isFreeReading) return;
     const label = pendingLabel.trim() || t('freeReading.addCard');
     const newCard = drawSingleCard(drawnCards, settings.reversalEnabled, settings.reversalChance);
     addDrawnCard({ ...newCard, userLabel: label });
     setPendingLabel('');
+  };
+
+  const handleAddFreeReadingCard = () => {
+    addFreeReadingCard();
     setShowAddCardDialog(false);
+  };
+
+  const handleLabelInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== 'Enter') return;
+    if (!spread?.isFreeReading || drawnCards.length >= (spread.maxCards ?? 78)) return;
+    addFreeReadingCard();
+    if (drawnCards.length + 1 >= (spread.maxCards ?? 78)) {
+      setShowAddCardDialog(false);
+    } else {
+      labelInputRef.current?.focus();
+    }
   };
 
   const handleCardDrop = (cardId: string, normalizedX: number, normalizedY: number) => {
@@ -187,11 +207,11 @@ export function SpreadReadingView({ spreadId }: SpreadReadingViewProps) {
         <div className="flex flex-col gap-4">
           <p className="text-sm text-muted">{t('freeReading.labelDialog.prompt')}</p>
           <input
-            autoFocus
+            ref={labelInputRef}
             type="text"
             value={pendingLabel}
             onChange={(e) => setPendingLabel(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter') handleAddFreeReadingCard(); }}
+            onKeyDown={handleLabelInputKeyDown}
             placeholder={t('freeReading.labelDialog.placeholder')}
             className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-surface text-foreground placeholder:text-muted focus:outline-none focus:border-primary"
             maxLength={60}
