@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'Arké Tarot',
     short_name: 'Arké',
     description: 'Draw cards. Listen to what arises.',
-    start_url: '/arke-tarot/en',
+    start_url: '/arke-tarot',
     display: 'standalone',
     orientation: 'portrait',
     background_color: '#0d0b1a',
