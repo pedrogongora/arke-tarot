@@ -43,21 +43,6 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     ],
   },
 
-  // ── Three Card: Mind / Body / Spirit ──────────────────────────
-  {
-    id: 'three-card-mbs',
-    nameKey: 'spreads.threeCardMBS.name',
-    descriptionKey: 'spreads.threeCardMBS.description',
-    cardCount: 3,
-    isFreeReading: false,
-    previewLayout: 'linear',
-    positions: [
-      { id: 'mind',   labelKey: 'spreads.threeCardMBS.positions.mind',   descriptionKey: 'spreads.threeCardMBS.positions.mindDesc',   x: 0.2, y: 0.5 },
-      { id: 'body',   labelKey: 'spreads.threeCardMBS.positions.body',   descriptionKey: 'spreads.threeCardMBS.positions.bodyDesc',   x: 0.5, y: 0.5 },
-      { id: 'spirit', labelKey: 'spreads.threeCardMBS.positions.spirit', descriptionKey: 'spreads.threeCardMBS.positions.spiritDesc', x: 0.8, y: 0.5 },
-    ],
-  },
-
   // ── Three Card: Situation / Action / Outcome ──────────────────
   {
     id: 'three-card-sao',
@@ -70,21 +55,6 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
       { id: 'situation', labelKey: 'spreads.threeCardSAO.positions.situation', descriptionKey: 'spreads.threeCardSAO.positions.situationDesc', x: 0.2, y: 0.5 },
       { id: 'action',    labelKey: 'spreads.threeCardSAO.positions.action',    descriptionKey: 'spreads.threeCardSAO.positions.actionDesc',    x: 0.5, y: 0.5 },
       { id: 'outcome',   labelKey: 'spreads.threeCardSAO.positions.outcome',   descriptionKey: 'spreads.threeCardSAO.positions.outcomeDesc',   x: 0.8, y: 0.5 },
-    ],
-  },
-
-  // ── The Triad: Thesis / Antithesis / Synthesis ────────────────
-  {
-    id: 'triad',
-    nameKey: 'spreads.triad.name',
-    descriptionKey: 'spreads.triad.description',
-    cardCount: 3,
-    isFreeReading: false,
-    previewLayout: 'linear',
-    positions: [
-      { id: 'thesis',     labelKey: 'spreads.triad.positions.thesis',     descriptionKey: 'spreads.triad.positions.thesisDesc',     x: 0.2, y: 0.5 },
-      { id: 'antithesis', labelKey: 'spreads.triad.positions.antithesis', descriptionKey: 'spreads.triad.positions.antithesisDesc', x: 0.5, y: 0.5 },
-      { id: 'synthesis',  labelKey: 'spreads.triad.positions.synthesis',  descriptionKey: 'spreads.triad.positions.synthesisDesc',  x: 0.8, y: 0.5 },
     ],
   },
 
@@ -175,27 +145,6 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
       }),
       // Theme card in center
       { id: 'theme', labelKey: 'spreads.yearlyCalendar.positions.theme', descriptionKey: 'spreads.yearlyCalendar.positions.themeDesc', x: 0.5, y: 0.5 },
-    ],
-  },
-
-  // ── Birthday / Solar Return (9 cards) ─────────────────────────
-  {
-    id: 'birthday-solar',
-    nameKey: 'spreads.birthdaySolar.name',
-    descriptionKey: 'spreads.birthdaySolar.description',
-    cardCount: 9,
-    isFreeReading: false,
-    previewLayout: 'grid',
-    positions: [
-      { id: 'year-theme',   labelKey: 'spreads.birthdaySolar.positions.yearTheme',   descriptionKey: 'spreads.birthdaySolar.positions.yearThemeDesc',   x: 0.5,  y: 0.18 },
-      { id: 'inner-self',   labelKey: 'spreads.birthdaySolar.positions.innerSelf',   descriptionKey: 'spreads.birthdaySolar.positions.innerSelfDesc',   x: 0.25, y: 0.38 },
-      { id: 'focus',        labelKey: 'spreads.birthdaySolar.positions.focus',        descriptionKey: 'spreads.birthdaySolar.positions.focusDesc',        x: 0.5,  y: 0.38 },
-      { id: 'outer-world',  labelKey: 'spreads.birthdaySolar.positions.outerWorld',  descriptionKey: 'spreads.birthdaySolar.positions.outerWorldDesc',  x: 0.75, y: 0.38 },
-      { id: 'challenge',    labelKey: 'spreads.birthdaySolar.positions.challenge',   descriptionKey: 'spreads.birthdaySolar.positions.challengeDesc',   x: 0.25, y: 0.62 },
-      { id: 'opportunity',  labelKey: 'spreads.birthdaySolar.positions.opportunity', descriptionKey: 'spreads.birthdaySolar.positions.opportunityDesc', x: 0.5,  y: 0.62 },
-      { id: 'support',      labelKey: 'spreads.birthdaySolar.positions.support',     descriptionKey: 'spreads.birthdaySolar.positions.supportDesc',     x: 0.75, y: 0.62 },
-      { id: 'lesson',       labelKey: 'spreads.birthdaySolar.positions.lesson',      descriptionKey: 'spreads.birthdaySolar.positions.lessonDesc',      x: 0.35, y: 0.82 },
-      { id: 'gift',         labelKey: 'spreads.birthdaySolar.positions.gift',        descriptionKey: 'spreads.birthdaySolar.positions.giftDesc',        x: 0.65, y: 0.82 },
     ],
   },
 

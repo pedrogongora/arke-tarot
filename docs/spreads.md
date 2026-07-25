@@ -52,11 +52,8 @@ Free Reading spreads have `isFreeReading: true`, `cardCount: 0`, and an empty `p
 | `one-card` | 1 | linear |
 | `two-card` | 2 | linear |
 | `three-card-ppf` | 3 | linear |
-| `three-card-mbs` | 3 | linear |
 | `three-card-sao` | 3 | linear |
-| `triad` | 3 | linear |
 | `celtic-cross` | 10 | cross |
 | `zodiac` | 12 | circle |
 | `yearly-calendar` | 13 | circle |
-| `birthday-solar` | 9 | grid |
 | `free-reading` | variable | free |

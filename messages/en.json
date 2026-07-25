@@ -48,18 +48,6 @@
         "futureDesc": "The direction things are heading. This card shows a likely outcome or incoming energy based on current momentum. It is not fixed fate — use it as guidance for choices you still hold."
       }
     },
-    "threeCardMBS": {
-      "name": "Three Card — Mind / Body / Spirit",
-      "description": "A holistic snapshot of your wellbeing across mental, physical, and spiritual dimensions.",
-      "positions": {
-        "mind": "Mind",
-        "mindDesc": "Your thoughts, beliefs, and mental state. This card reflects what you are telling yourself, the stories running in the background, and the quality of your attention. Notice what you keep thinking about.",
-        "body": "Body",
-        "bodyDesc": "Physical health, energy, and material reality. This card speaks to your body, home, finances, and relationship to the physical world. Pay attention to where you feel it literally in your body.",
-        "spirit": "Spirit",
-        "spiritDesc": "Your spiritual state, intuition, and higher self. This card points to what your soul is asking for — the deeper current beneath daily life. It often speaks through feelings, symbols, and quiet knowing rather than logic."
-      }
-    },
     "threeCardSAO": {
       "name": "Three Card — Situation / Action / Outcome",
       "description": "Diagnoses a situation, suggests an action, and shows a likely outcome.",
@@ -70,18 +58,6 @@
         "actionDesc": "The recommended action or approach. This card suggests how to engage: what energy to bring, what move to make, or what inner stance will serve you best. It points toward the most aligned response.",
         "outcome": "Outcome",
         "outcomeDesc": "The likely result if you follow this path. This card shows what emerges when you take the suggested action. It is conditional — it shifts as your choices and inner state shift."
-      }
-    },
-    "triad": {
-      "name": "The Triad",
-      "description": "A dialectical spread: thesis, antithesis, synthesis. Ideal for resolving tensions.",
-      "positions": {
-        "thesis": "Thesis",
-        "thesisDesc": "The initial position, assertion, or force. This card represents what is being held, asserted, or enacted — the starting point of a tension and the energy you have been operating from.",
-        "antithesis": "Antithesis",
-        "antithesisDesc": "The opposing force, counter-position, or challenge. This card reveals what pushes back or is being resisted. It demands acknowledgment rather than dismissal — its voice contains something essential.",
-        "synthesis": "Synthesis",
-        "synthesisDesc": "The resolution, integration, or higher truth. This card shows what becomes possible when both forces are truly heard. It often points beyond the original conflict to something genuinely new."
       }
     },
     "celticCross": {
@@ -190,30 +166,6 @@
         "month12Desc": "Energy and theme for December. This card holds the dominant focus, lesson, or invitation for this month. Return to it at the month's start as an orientation and at its end as a reflection on what unfolded.",
         "theme": "Year Theme",
         "themeDesc": "The overarching energy and lesson of the entire year. This central card acts as the soul of the reading — the thread running through all twelve months and the deeper invitation this year holds for you."
-      }
-    },
-    "birthdaySolar": {
-      "name": "Birthday / Solar Return Spread",
-      "description": "An annual personal forecast for the year ahead, drawn on or near your birthday.",
-      "positions": {
-        "yearTheme": "Year Theme",
-        "yearThemeDesc": "The overall energy and lesson of your new year. This card sets the tone for everything ahead — the central invitation, the quality of energy you will be working with, and the deeper purpose this cycle holds.",
-        "innerSelf": "Inner Self",
-        "innerSelfDesc": "Your internal world, feelings, and subconscious. This card reveals what is alive beneath the surface: the emotional undercurrent, the inner work calling for attention, the self that only you know.",
-        "focus": "Focus",
-        "focusDesc": "What to direct your attention and energy toward. This card points to the area or quality most deserving of your investment this year — where showing up fully will yield the most meaningful return.",
-        "outerWorld": "Outer World",
-        "outerWorldDesc": "How you appear to others and the external environment. This card reflects the face you are presenting to the world and what is moving in your outer life: your circumstances, relationships, and public presence.",
-        "challenge": "Challenge",
-        "challengeDesc": "The main challenge or obstacle you will face. This card names a difficulty that is not here to defeat you but to develop you. Understanding it in advance lets you meet it with greater awareness and choice.",
-        "opportunity": "Opportunity",
-        "opportunityDesc": "The main opportunity or gift available to you. This card points to an opening — an area where, if you step forward with intention, something meaningful and lasting can emerge in the year ahead.",
-        "support": "Support",
-        "supportDesc": "What or who will support you through the year. This card reveals the resource, relationship, quality, or practice that will be your most reliable anchor and ally when things get difficult.",
-        "lesson": "Lesson",
-        "lessonDesc": "The key spiritual or personal lesson of this year. This card names the theme your soul is working to understand and integrate — wisdom you will carry forward long after this year has passed.",
-        "gift": "Gift",
-        "giftDesc": "The gift you are being given or will develop. This card points to something that will emerge through this year's experiences: a capacity, a clarity, or a quality you will come to own more fully."
       }
     },
     "freeReading": {
