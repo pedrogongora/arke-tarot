@@ -72,7 +72,7 @@ export function useCanvasInteraction({
 
       for (let i = drawnCards.length - 1; i >= 0; i--) {
         const dc = drawnCards[i];
-        if (spread?.isConstellation && dc.canvasX != null && dc.canvasY != null) {
+        if (spread?.isFreeReading && dc.canvasX != null && dc.canvasY != null) {
           const cx = dc.canvasX * W;
           const cy = dc.canvasY * H;
           if (Math.abs(wx - cx) <= cardW / 2 && Math.abs(wy - cy) <= cardH / 2) return dc.card.id;
@@ -84,12 +84,12 @@ export function useCanvasInteraction({
       return null;
     }
 
-    // ── Mouse: unified down/move/up for pan, card-select, and constellation drag ──
+    // ── Mouse: unified down/move/up for pan, card-select, and free drag ──
 
     type MouseMode =
       | { kind: 'idle' }
       | { kind: 'select'; cardId: string; startX: number; startY: number }
-      | { kind: 'constellation-drag'; cardId: string; startX: number; startY: number; moved: boolean }
+      | { kind: 'free-drag'; cardId: string; startX: number; startY: number; moved: boolean }
       | { kind: 'pan'; startX: number; startY: number; originPanX: number; originPanY: number };
 
     let mouse: MouseMode = { kind: 'idle' };
@@ -99,8 +99,8 @@ export function useCanvasInteraction({
       const pos = getEventPos(e, canvas!);
       const cardId = findCardAt(pos.x, pos.y);
 
-      if (spread?.isConstellation && cardId) {
-        mouse = { kind: 'constellation-drag', cardId, startX: pos.x, startY: pos.y, moved: false };
+      if (spread?.isFreeReading && cardId) {
+        mouse = { kind: 'free-drag', cardId, startX: pos.x, startY: pos.y, moved: false };
         const { x: wx, y: wy } = toWorld(pos.x, pos.y, getVP());
         if (dragRef) dragRef.current = { cardId, x: wx, y: wy };
       } else if (cardId) {
@@ -120,7 +120,7 @@ export function useCanvasInteraction({
           viewportRef.current.panX = mouse.originPanX + (pos.x - mouse.startX);
           viewportRef.current.panY = mouse.originPanY + (pos.y - mouse.startY);
         }
-      } else if (mouse.kind === 'constellation-drag') {
+      } else if (mouse.kind === 'free-drag') {
         const dx = pos.x - mouse.startX;
         const dy = pos.y - mouse.startY;
         if (!mouse.moved && Math.sqrt(dx * dx + dy * dy) > 6) mouse.moved = true;
@@ -140,7 +140,7 @@ export function useCanvasInteraction({
         const dx = pos.x - mouse.startX;
         const dy = pos.y - mouse.startY;
         if (Math.sqrt(dx * dx + dy * dy) < 6) onCardSelect?.(mouse.cardId);
-      } else if (mouse.kind === 'constellation-drag') {
+      } else if (mouse.kind === 'free-drag') {
         if (dragRef) dragRef.current = null;
         if (mouse.moved) {
           const rect = canvas.getBoundingClientRect();
@@ -204,7 +204,7 @@ export function useCanvasInteraction({
         const cardId = findCardAt(pos.x, pos.y);
         singleTouch = { cardId, startX: pos.x, startY: pos.y, moved: false };
 
-        if (spread?.isConstellation && cardId) {
+        if (spread?.isFreeReading && cardId) {
           const { x: wx, y: wy } = toWorld(pos.x, pos.y, getVP());
           if (dragRef) dragRef.current = { cardId, x: wx, y: wy };
         }
@@ -239,7 +239,7 @@ export function useCanvasInteraction({
         if (!singleTouch.moved && Math.sqrt(dx * dx + dy * dy) > 6) singleTouch.moved = true;
 
         if (singleTouch.moved) {
-          if (spread?.isConstellation && singleTouch.cardId) {
+          if (spread?.isFreeReading && singleTouch.cardId) {
             e.preventDefault();
             const { x: wx, y: wy } = toWorld(pos.x, pos.y, getVP());
             if (dragRef) dragRef.current = { cardId: singleTouch.cardId, x: wx, y: wy };
@@ -267,7 +267,7 @@ export function useCanvasInteraction({
 
       if (!singleTouch.moved) {
         onCardSelect?.(singleTouch.cardId ?? null);
-      } else if (spread?.isConstellation && singleTouch.cardId) {
+      } else if (spread?.isFreeReading && singleTouch.cardId) {
         if (dragRef) dragRef.current = null;
         const rect = canvas.getBoundingClientRect();
         const { x: wx, y: wy } = toWorld(pos.x, pos.y, getVP());

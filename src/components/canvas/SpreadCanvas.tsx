@@ -40,7 +40,7 @@ export function SpreadCanvas({ spread, drawnCards, onCardSelect, onCardDrop, pos
 
   function fitToSpread() {
     const canvas = canvasRef.current;
-    if (!canvas || spread.isConstellation || spread.positions.length === 0) return;
+    if (!canvas || spread.isFreeReading || spread.positions.length === 0) return;
     const rect = canvas.getBoundingClientRect();
     const W = rect.width;
     const H = rect.height;
@@ -80,10 +80,10 @@ export function SpreadCanvas({ spread, drawnCards, onCardSelect, onCardDrop, pos
 
   // Auto-fit on mount and when the spread changes
   useEffect(() => {
-    if (spread.isConstellation) return;
+    if (spread.isFreeReading) return;
     const rafId = requestAnimationFrame(() => fitToSpreadRef.current());
     return () => cancelAnimationFrame(rafId);
-  }, [spread.id, spread.isConstellation]);
+  }, [spread.id, spread.isFreeReading]);
 
   // Re-render when container resizes; also re-fit so content stays visible
   useEffect(() => {
@@ -91,11 +91,11 @@ export function SpreadCanvas({ spread, drawnCards, onCardSelect, onCardDrop, pos
     if (!canvas) return;
     const observer = new ResizeObserver(() => {
       canvas.dispatchEvent(new Event('resize-redraw'));
-      if (!spread.isConstellation) fitToSpreadRef.current();
+      if (!spread.isFreeReading) fitToSpreadRef.current();
     });
     observer.observe(canvas.parentElement!);
     return () => observer.disconnect();
-  }, [spread.isConstellation]);
+  }, [spread.isFreeReading]);
 
   useCanvasRenderer({ canvasRef, spread, drawnCards, selectedCardId, dragRef, viewportRef, positionLabels });
   useCanvasInteraction({ canvasRef, spread, drawnCards, onCardSelect: handleSelect, onCardDrop, dragRef, viewportRef, fitViewportRef: fitToSpreadRef });

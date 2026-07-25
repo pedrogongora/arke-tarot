@@ -6,6 +6,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { createSettingsSlice, type SettingsSlice } from './settingsSlice';
 import { createLogSlice, type LogSlice } from './logSlice';
 import { createReadingSlice, type ReadingSlice } from './readingSlice';
+import { normalizeLegacyReading } from '@/lib/storage/readingLog';
 
 // ── Settings store (persisted) ────────────────────────────────────
 type SettingsState = SettingsSlice;
@@ -45,7 +46,17 @@ type LogState = LogSlice;
 export const useLogStore = create<LogState>()(
   persist(
     (set, get) => createLogSlice(set as Parameters<typeof createLogSlice>[0], get),
-    { name: 'tarot-log' }
+    {
+      name: 'tarot-log',
+      version: 1,
+      migrate: (persisted, version) => {
+        const state = persisted as LogState;
+        if (version < 1 && state?.readings) {
+          return { ...state, readings: state.readings.map(normalizeLegacyReading) };
+        }
+        return state;
+      },
+    }
   )
 );
 

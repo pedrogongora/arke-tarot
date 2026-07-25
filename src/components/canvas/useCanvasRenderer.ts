@@ -78,7 +78,7 @@ export async function renderSpreadSnapshot(
   const cardH = calcCardHeight(W, H);
   const cardW = cardH * CARD_ASPECT;
 
-  if (!spread.isConstellation) {
+  if (!spread.isFreeReading) {
     const filledPositionIds = new Set(drawnCards.map((dc) => dc.position.id));
     spread.positions.forEach((pos) => {
       const r = spreadPositionToRect(pos, W, H, cardH);
@@ -111,7 +111,7 @@ export async function renderSpreadSnapshot(
 
   for (const drawnCard of drawnCards) {
     let cx: number, cy: number, rotation: number;
-    if (spread.isConstellation && drawnCard.canvasX != null && drawnCard.canvasY != null) {
+    if (spread.isFreeReading && drawnCard.canvasX != null && drawnCard.canvasY != null) {
       cx = drawnCard.canvasX * W;
       cy = drawnCard.canvasY * H;
       rotation = 0;
@@ -142,11 +142,11 @@ export async function renderSpreadSnapshot(
       ctx.restore();
     }
 
-    const cardLabel = spread.isConstellation
+    const cardLabel = spread.isFreeReading
       ? drawnCard.userLabel
       : positionLabels?.[drawnCard.position.id];
     if (cardLabel) {
-      const isLandscape = !spread.isConstellation && Math.abs(rotation % 180) > 45;
+      const isLandscape = !spread.isFreeReading && Math.abs(rotation % 180) > 45;
       const halfExtent = isLandscape ? cardW / 2 : cardH / 2;
       const fontSize = Math.round(cardH * 0.075);
       ctx.save();
@@ -216,8 +216,8 @@ export function useCanvasRenderer({ canvasRef, spread, drawnCards, selectedCardI
       ctx.translate(viewport.panX, viewport.panY);
       ctx.scale(viewport.zoom, viewport.zoom);
 
-      // Draw position placeholders (non-constellation spreads only)
-      if (!spread.isConstellation) {
+      // Draw position placeholders (non-free-reading spreads only)
+      if (!spread.isFreeReading) {
         const filledPositionIds = new Set(drawnCards.map((dc) => dc.position.id));
         spread.positions.forEach((pos) => {
           const r = spreadPositionToRect(pos, W, H, cardH);
@@ -258,7 +258,7 @@ export function useCanvasRenderer({ canvasRef, spread, drawnCards, selectedCardI
 
         // Determine center position and rotation
         let cx: number, cy: number, rotation: number;
-        if (spread.isConstellation && drawnCard.canvasX != null && drawnCard.canvasY != null) {
+        if (spread.isFreeReading && drawnCard.canvasX != null && drawnCard.canvasY != null) {
           const drag = dragRef?.current;
           if (drag && drag.cardId === drawnCard.card.id) {
             cx = drag.x;
@@ -333,11 +333,11 @@ export function useCanvasRenderer({ canvasRef, spread, drawnCards, selectedCardI
 
         // Draw position label below card (outside card transform, always horizontal)
         if (rawProgress > 0.7) {
-          const cardLabel = spread.isConstellation
+          const cardLabel = spread.isFreeReading
             ? drawnCard.userLabel
             : positionLabels?.[drawnCard.position.id];
           if (cardLabel) {
-            const isLandscape = !spread.isConstellation && Math.abs(rotation % 180) > 45;
+            const isLandscape = !spread.isFreeReading && Math.abs(rotation % 180) > 45;
             const halfExtent = isLandscape ? cardW / 2 : cardH / 2;
             const fontSize = Math.round(cardH * 0.075);
             ctx.save();

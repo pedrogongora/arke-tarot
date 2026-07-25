@@ -216,8 +216,8 @@
         "giftDesc": "The gift you are being given or will develop. This card points to something that will emerge through this year's experiences: a capacity, a clarity, or a quality you will come to own more fully."
       }
     },
-    "constellation": {
-      "name": "Constellation Spread",
+    "freeReading": {
+      "name": "Free Reading",
       "description": "A free-form spread where you place cards intuitively on an open surface. Assign roles and positions as feels right, then interpret based on where each card lands.",
       "positions": {}
     }
@@ -257,7 +257,7 @@
       "copied": "Copied!",
       "promptLabel": "Generated Prompt"
     },
-    "constellation": {
+    "freeReading": {
       "instructions": "Click \"Add Card\" to draw and label each card, then drag to position it.",
       "addCard": "Add Card",
       "editLabel": "Edit Label",
@@ -561,7 +561,7 @@
     "appDescription": "Arké Tarot is a free, privacy-first tool for tarot readings. Draw cards from a 78-card deck across multiple spread types, take notes, and export your reading as an image or a prompt for any AI assistant — no account required.",
     "featuresTitle": "Features",
     "feature1": "78-card deck with upright and reversed meanings",
-    "feature2": "Multiple spreads: Celtic Cross, Three-Card, Five-Card, Horseshoe, and Constellation",
+    "feature2": "Multiple spreads: Celtic Cross, Three-Card, Five-Card, Horseshoe, and Free Reading",
     "feature3": "Export your spread as an image (PNG)",
     "feature4": "Generate an AI prompt for any assistant (Claude, ChatGPT, DeepSeek, and more)",
     "feature5": "Reading log stored locally in your browser",
@@ -594,7 +594,7 @@
     "howToUseIntro": "Follow these steps to start a reading:",
     "step1": "Go to New Reading and choose a spread.",
     "step2": "Shuffle the deck, then draw cards one by one or all at once.",
-    "step3": "For the Constellation spread, add cards freely and drag them into position.",
+    "step3": "For the Free Reading spread, add cards freely and drag them into position.",
     "step4": "Write your reflections in the notes area below the spread.",
     "step5": "Save the reading to your Reading Log for future reference.",
     "exportTitle": "Exporting Your Reading",

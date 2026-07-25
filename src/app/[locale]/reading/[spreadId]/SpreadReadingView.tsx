@@ -67,9 +67,9 @@ export function SpreadReadingView({ spreadId }: SpreadReadingViewProps) {
     setDrawnCount(spread.positions.length);
   };
 
-  const handleAddConstellationCard = () => {
-    if (!spread?.isConstellation) return;
-    const label = pendingLabel.trim() || t('constellation.addCard');
+  const handleAddFreeReadingCard = () => {
+    if (!spread?.isFreeReading) return;
+    const label = pendingLabel.trim() || t('freeReading.addCard');
     const newCard = drawSingleCard(drawnCards, settings.reversalEnabled, settings.reversalChance);
     addDrawnCard({ ...newCard, userLabel: label });
     setPendingLabel('');
@@ -92,7 +92,7 @@ export function SpreadReadingView({ spreadId }: SpreadReadingViewProps) {
     spread.positions.map((pos) => [pos.id, tAll(pos.labelKey as Parameters<typeof tAll>[0])])
   );
 
-  const allDrawn = spread.isConstellation
+  const allDrawn = spread.isFreeReading
     ? drawnCards.length >= (spread.maxCards ?? 22)
     : drawnCount >= (spread?.positions.length ?? 0);
 
@@ -105,7 +105,7 @@ export function SpreadReadingView({ spreadId }: SpreadReadingViewProps) {
             {tAll(spread.nameKey as Parameters<typeof tAll>[0])}
           </h1>
 
-          {!allDrawn && !spread.isConstellation && (
+          {!allDrawn && !spread.isFreeReading && (
             <div className="flex items-center gap-2">
               <Button onClick={handleDrawNext} size="sm" variant="secondary">
                 {t('draw')}
@@ -116,7 +116,7 @@ export function SpreadReadingView({ spreadId }: SpreadReadingViewProps) {
             </div>
           )}
 
-          {spread.isConstellation && (
+          {spread.isFreeReading && (
             <div className="flex items-center gap-2">
               {drawnCards.length > 0 && (
                 <span className="text-xs text-muted tabular-nums">
@@ -128,19 +128,19 @@ export function SpreadReadingView({ spreadId }: SpreadReadingViewProps) {
                 disabled={allDrawn}
                 size="sm"
               >
-                {t('constellation.addCard')}
+                {t('freeReading.addCard')}
               </Button>
             </div>
           )}
         </div>
 
-        {spread.isConstellation && drawnCards.length === 0 && (
+        {spread.isFreeReading && drawnCards.length === 0 && (
           <p className="flex-shrink-0 px-4 py-2 text-xs text-muted text-center border-b border-border">
-            {t('constellation.instructions')}
+            {t('freeReading.instructions')}
           </p>
         )}
 
-        {!spread.isConstellation && (
+        {!spread.isFreeReading && (
           <div className="flex-shrink-0 h-1.5 bg-border/30">
             <div
               className="h-full bg-accent transition-all duration-500 ease-out"
@@ -182,17 +182,17 @@ export function SpreadReadingView({ spreadId }: SpreadReadingViewProps) {
       <Modal
         open={showAddCardDialog}
         onClose={() => { setShowAddCardDialog(false); setPendingLabel(''); }}
-        title={t('constellation.labelDialog.title')}
+        title={t('freeReading.labelDialog.title')}
       >
         <div className="flex flex-col gap-4">
-          <p className="text-sm text-muted">{t('constellation.labelDialog.prompt')}</p>
+          <p className="text-sm text-muted">{t('freeReading.labelDialog.prompt')}</p>
           <input
             autoFocus
             type="text"
             value={pendingLabel}
             onChange={(e) => setPendingLabel(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter') handleAddConstellationCard(); }}
-            placeholder={t('constellation.labelDialog.placeholder')}
+            onKeyDown={(e) => { if (e.key === 'Enter') handleAddFreeReadingCard(); }}
+            placeholder={t('freeReading.labelDialog.placeholder')}
             className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-surface text-foreground placeholder:text-muted focus:outline-none focus:border-primary"
             maxLength={60}
           />
@@ -202,10 +202,10 @@ export function SpreadReadingView({ spreadId }: SpreadReadingViewProps) {
               size="sm"
               onClick={() => { setShowAddCardDialog(false); setPendingLabel(''); }}
             >
-              {t('constellation.labelDialog.cancel')}
+              {t('freeReading.labelDialog.cancel')}
             </Button>
-            <Button size="sm" onClick={handleAddConstellationCard}>
-              {t('constellation.labelDialog.confirm')}
+            <Button size="sm" onClick={handleAddFreeReadingCard}>
+              {t('freeReading.labelDialog.confirm')}
             </Button>
           </div>
         </div>

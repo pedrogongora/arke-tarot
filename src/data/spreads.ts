@@ -7,7 +7,7 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     nameKey: 'spreads.oneCard.name',
     descriptionKey: 'spreads.oneCard.description',
     cardCount: 1,
-    isConstellation: false,
+    isFreeReading: false,
     previewLayout: 'linear',
     positions: [
       { id: 'card', labelKey: 'spreads.oneCard.positions.card', descriptionKey: 'spreads.oneCard.positions.cardDesc', x: 0.5, y: 0.5 },
@@ -20,7 +20,7 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     nameKey: 'spreads.twoCard.name',
     descriptionKey: 'spreads.twoCard.description',
     cardCount: 2,
-    isConstellation: false,
+    isFreeReading: false,
     previewLayout: 'linear',
     positions: [
       { id: 'option-a', labelKey: 'spreads.twoCard.positions.optionA', descriptionKey: 'spreads.twoCard.positions.optionADesc', x: 0.3, y: 0.5 },
@@ -34,7 +34,7 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     nameKey: 'spreads.threeCardPPF.name',
     descriptionKey: 'spreads.threeCardPPF.description',
     cardCount: 3,
-    isConstellation: false,
+    isFreeReading: false,
     previewLayout: 'linear',
     positions: [
       { id: 'past',    labelKey: 'spreads.threeCardPPF.positions.past',    descriptionKey: 'spreads.threeCardPPF.positions.pastDesc',    x: 0.2, y: 0.5 },
@@ -49,7 +49,7 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     nameKey: 'spreads.threeCardMBS.name',
     descriptionKey: 'spreads.threeCardMBS.description',
     cardCount: 3,
-    isConstellation: false,
+    isFreeReading: false,
     previewLayout: 'linear',
     positions: [
       { id: 'mind',   labelKey: 'spreads.threeCardMBS.positions.mind',   descriptionKey: 'spreads.threeCardMBS.positions.mindDesc',   x: 0.2, y: 0.5 },
@@ -64,7 +64,7 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     nameKey: 'spreads.threeCardSAO.name',
     descriptionKey: 'spreads.threeCardSAO.description',
     cardCount: 3,
-    isConstellation: false,
+    isFreeReading: false,
     previewLayout: 'linear',
     positions: [
       { id: 'situation', labelKey: 'spreads.threeCardSAO.positions.situation', descriptionKey: 'spreads.threeCardSAO.positions.situationDesc', x: 0.2, y: 0.5 },
@@ -79,7 +79,7 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     nameKey: 'spreads.triad.name',
     descriptionKey: 'spreads.triad.description',
     cardCount: 3,
-    isConstellation: false,
+    isFreeReading: false,
     previewLayout: 'linear',
     positions: [
       { id: 'thesis',     labelKey: 'spreads.triad.positions.thesis',     descriptionKey: 'spreads.triad.positions.thesisDesc',     x: 0.2, y: 0.5 },
@@ -94,7 +94,7 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     nameKey: 'spreads.celticCross.name',
     descriptionKey: 'spreads.celticCross.description',
     cardCount: 10,
-    isConstellation: false,
+    isFreeReading: false,
     previewLayout: 'cross',
     positions: [
       // Central cross
@@ -118,7 +118,7 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     nameKey: 'spreads.horseshoe.name',
     descriptionKey: 'spreads.horseshoe.description',
     cardCount: 7,
-    isConstellation: false,
+    isFreeReading: false,
     previewLayout: 'free',
     positions: [
       { id: 'past',      labelKey: 'spreads.horseshoe.positions.past',      descriptionKey: 'spreads.horseshoe.positions.pastDesc',      x: 0.12, y: 0.20 },
@@ -137,7 +137,7 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     nameKey: 'spreads.zodiac.name',
     descriptionKey: 'spreads.zodiac.description',
     cardCount: 12,
-    isConstellation: false,
+    isFreeReading: false,
     previewLayout: 'circle',
     positions: Array.from({ length: 12 }, (_, i) => {
       const angle = (i * 30 - 90) * (Math.PI / 180);
@@ -158,7 +158,7 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     nameKey: 'spreads.yearlyCalendar.name',
     descriptionKey: 'spreads.yearlyCalendar.description',
     cardCount: 13,
-    isConstellation: false,
+    isFreeReading: false,
     previewLayout: 'circle',
     positions: [
       // 12 months in a circle
@@ -184,7 +184,7 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     nameKey: 'spreads.birthdaySolar.name',
     descriptionKey: 'spreads.birthdaySolar.description',
     cardCount: 9,
-    isConstellation: false,
+    isFreeReading: false,
     previewLayout: 'grid',
     positions: [
       { id: 'year-theme',   labelKey: 'spreads.birthdaySolar.positions.yearTheme',   descriptionKey: 'spreads.birthdaySolar.positions.yearThemeDesc',   x: 0.5,  y: 0.18 },
@@ -199,13 +199,13 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     ],
   },
 
-  // ── Constellation (free / user-placed) ────────────────────────
+  // ── Free Reading (free / user-placed) ──────────────────────────
   {
-    id: 'constellation',
-    nameKey: 'spreads.constellation.name',
-    descriptionKey: 'spreads.constellation.description',
+    id: 'free-reading',
+    nameKey: 'spreads.freeReading.name',
+    descriptionKey: 'spreads.freeReading.description',
     cardCount: 0,
-    isConstellation: true,
+    isFreeReading: true,
     previewLayout: 'free',
     positions: [],
     minCards: 1,

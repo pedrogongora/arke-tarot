@@ -28,7 +28,7 @@ src/
 │   └── ui/                     Button, Modal, Spinner, LocaleSwitcher
 ├── data/
 │   ├── cards.ts                All 78 card definitions
-│   ├── spreads.ts              All spread definitions (predefined + constellation)
+│   ├── spreads.ts              All spread definitions (predefined + free-reading)
 │   └── cardImages.ts           cardId → /cards/filename.jpg map
 ├── lib/
 │   ├── ai/                     AIProvider interface + provider stubs

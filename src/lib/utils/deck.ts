@@ -24,7 +24,7 @@ export function isReversed(chance: number): boolean {
 }
 
 /**
- * Draw a single card not already in alreadyDrawn, for constellation spreads.
+ * Draw a single card not already in alreadyDrawn, for free-reading spreads.
  * Returns a DrawnCard with a synthetic SpreadPosition and scattered canvasX/Y.
  */
 export function drawSingleCard(

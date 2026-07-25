@@ -31,7 +31,7 @@ export interface SpreadDefinition {
   descriptionKey: string;
   cardCount: number;
   positions: SpreadPosition[];
-  isConstellation: boolean;
+  isFreeReading: boolean;
   previewLayout: PreviewLayout;
   minCards?: number;
   maxCards?: number;

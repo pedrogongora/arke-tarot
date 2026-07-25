@@ -216,8 +216,8 @@
         "giftDesc": "El don que recibirás o desarrollarás. Esta carta señala algo que emergerá a través de las experiencias de este año: una capacidad, una claridad o una cualidad que llegarás a poseer más plenamente."
       }
     },
-    "constellation": {
-      "name": "Tirada Constelación",
+    "freeReading": {
+      "name": "Tirada Libre",
       "description": "Una tirada libre donde colocas las cartas de forma intuitiva en una superficie abierta. Asigna roles y posiciones según te parezca correcto, luego interpreta según dónde cae cada carta.",
       "positions": {}
     }
@@ -257,7 +257,7 @@
       "copied": "¡Copiado!",
       "promptLabel": "Prompt Generado"
     },
-    "constellation": {
+    "freeReading": {
       "instructions": "Haz clic en \"Agregar Carta\" para sacar y etiquetar cada carta, luego arrástrala para posicionarla.",
       "addCard": "Agregar Carta",
       "editLabel": "Editar Etiqueta",
@@ -451,7 +451,7 @@
     "appDescription": "Arké Tarot es una herramienta gratuita y centrada en la privacidad para lecturas de tarot. Saca cartas de un mazo de 78 cartas en múltiples tipos de tiradas, toma notas y exporta tu lectura como imagen o como prompt para cualquier asistente de IA — sin registros ni cuentas.",
     "featuresTitle": "Características",
     "feature1": "Mazo de 78 cartas con significados en posición normal e invertida",
-    "feature2": "Múltiples tiradas: Cruz Celta, Tres Cartas, Cinco Cartas, Herradura y Constelación",
+    "feature2": "Múltiples tiradas: Cruz Celta, Tres Cartas, Cinco Cartas, Herradura y Tirada Libre",
     "feature3": "Exporta tu tirada como imagen (PNG)",
     "feature4": "Genera un prompt para cualquier asistente de IA (Claude, ChatGPT, DeepSeek y más)",
     "feature5": "Registro de lecturas guardado localmente en tu navegador",
@@ -484,7 +484,7 @@
     "howToUseIntro": "Sigue estos pasos para iniciar una lectura:",
     "step1": "Ve a Nueva Lectura y elige una tirada.",
     "step2": "Baraja el mazo y saca las cartas una a una o todas a la vez.",
-    "step3": "Para la tirada Constelación, añade cartas libremente y arrástralas para posicionarlas.",
+    "step3": "Para la tirada libre, añade cartas libremente y arrástralas para posicionarlas.",
     "step4": "Escribe tus reflexiones en el área de notas debajo de la tirada.",
     "step5": "Guarda la lectura en tu Registro para consultarla después.",
     "exportTitle": "Exportar tu Lectura",
