@@ -7,7 +7,7 @@ Arké Tarot is a free, privacy-first tool for tarot readings. Draw cards from a 
 ## Features
 
 - 78-card deck with upright and reversed meanings
-- Multiple spreads: Celtic Cross, Three-Card, Five-Card, Horseshoe, and free-form Constellation
+- Multiple spreads: Celtic Cross, Three-Card, Five-Card, Horseshoe, and Free Reading
 - Export your spread as an image (PNG)
 - Generate an AI prompt for any assistant (Claude, ChatGPT, DeepSeek, Gemini, and more)
 - Reading log stored locally in your browser

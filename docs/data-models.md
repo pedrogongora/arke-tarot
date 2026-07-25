@@ -42,14 +42,14 @@ Describes a complete spread. Adding a new spread is adding one of these to `data
 
 ```typescript
 interface SpreadDefinition {
-  id: string;             // URL-safe slug: 'celtic-cross', 'one-card', 'constellation'
+  id: string;             // URL-safe slug: 'celtic-cross', 'one-card', 'free-reading'
   nameKey: string;
   descriptionKey: string;
-  cardCount: number;      // 0 for constellation (variable)
+  cardCount: number;      // 0 for free-reading (variable)
   positions: SpreadPosition[];
-  isConstellation: boolean;
+  isFreeReading: boolean;
   previewLayout: 'linear' | 'grid' | 'cross' | 'circle' | 'free';
-  minCards?: number;      // constellation only
+  minCards?: number;      // free-reading only
   maxCards?: number;
 }
 ```
@@ -63,9 +63,9 @@ interface DrawnCard {
   position: SpreadPosition;
   card: Card;
   isReversed: boolean;
-  canvasX?: number;    // pixel coords (constellation mode only)
+  canvasX?: number;    // pixel coords (free-reading mode only)
   canvasY?: number;
-  userLabel?: string;  // custom label (constellation mode only)
+  userLabel?: string;  // custom label (free-reading mode only)
 }
 ```
 

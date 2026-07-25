@@ -7,7 +7,7 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     nameKey: 'spreads.oneCard.name',
     descriptionKey: 'spreads.oneCard.description',
     cardCount: 1,
-    isConstellation: false,
+    isFreeReading: false,
     previewLayout: 'linear',
     positions: [
       { id: 'card', labelKey: 'spreads.oneCard.positions.card', descriptionKey: 'spreads.oneCard.positions.cardDesc', x: 0.5, y: 0.5 },
@@ -20,7 +20,7 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     nameKey: 'spreads.twoCard.name',
     descriptionKey: 'spreads.twoCard.description',
     cardCount: 2,
-    isConstellation: false,
+    isFreeReading: false,
     previewLayout: 'linear',
     positions: [
       { id: 'option-a', labelKey: 'spreads.twoCard.positions.optionA', descriptionKey: 'spreads.twoCard.positions.optionADesc', x: 0.3, y: 0.5 },
@@ -34,27 +34,12 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     nameKey: 'spreads.threeCardPPF.name',
     descriptionKey: 'spreads.threeCardPPF.description',
     cardCount: 3,
-    isConstellation: false,
+    isFreeReading: false,
     previewLayout: 'linear',
     positions: [
       { id: 'past',    labelKey: 'spreads.threeCardPPF.positions.past',    descriptionKey: 'spreads.threeCardPPF.positions.pastDesc',    x: 0.2, y: 0.5 },
       { id: 'present', labelKey: 'spreads.threeCardPPF.positions.present', descriptionKey: 'spreads.threeCardPPF.positions.presentDesc', x: 0.5, y: 0.5 },
       { id: 'future',  labelKey: 'spreads.threeCardPPF.positions.future',  descriptionKey: 'spreads.threeCardPPF.positions.futureDesc',  x: 0.8, y: 0.5 },
-    ],
-  },
-
-  // ── Three Card: Mind / Body / Spirit ──────────────────────────
-  {
-    id: 'three-card-mbs',
-    nameKey: 'spreads.threeCardMBS.name',
-    descriptionKey: 'spreads.threeCardMBS.description',
-    cardCount: 3,
-    isConstellation: false,
-    previewLayout: 'linear',
-    positions: [
-      { id: 'mind',   labelKey: 'spreads.threeCardMBS.positions.mind',   descriptionKey: 'spreads.threeCardMBS.positions.mindDesc',   x: 0.2, y: 0.5 },
-      { id: 'body',   labelKey: 'spreads.threeCardMBS.positions.body',   descriptionKey: 'spreads.threeCardMBS.positions.bodyDesc',   x: 0.5, y: 0.5 },
-      { id: 'spirit', labelKey: 'spreads.threeCardMBS.positions.spirit', descriptionKey: 'spreads.threeCardMBS.positions.spiritDesc', x: 0.8, y: 0.5 },
     ],
   },
 
@@ -64,27 +49,12 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     nameKey: 'spreads.threeCardSAO.name',
     descriptionKey: 'spreads.threeCardSAO.description',
     cardCount: 3,
-    isConstellation: false,
+    isFreeReading: false,
     previewLayout: 'linear',
     positions: [
       { id: 'situation', labelKey: 'spreads.threeCardSAO.positions.situation', descriptionKey: 'spreads.threeCardSAO.positions.situationDesc', x: 0.2, y: 0.5 },
       { id: 'action',    labelKey: 'spreads.threeCardSAO.positions.action',    descriptionKey: 'spreads.threeCardSAO.positions.actionDesc',    x: 0.5, y: 0.5 },
       { id: 'outcome',   labelKey: 'spreads.threeCardSAO.positions.outcome',   descriptionKey: 'spreads.threeCardSAO.positions.outcomeDesc',   x: 0.8, y: 0.5 },
-    ],
-  },
-
-  // ── The Triad: Thesis / Antithesis / Synthesis ────────────────
-  {
-    id: 'triad',
-    nameKey: 'spreads.triad.name',
-    descriptionKey: 'spreads.triad.description',
-    cardCount: 3,
-    isConstellation: false,
-    previewLayout: 'linear',
-    positions: [
-      { id: 'thesis',     labelKey: 'spreads.triad.positions.thesis',     descriptionKey: 'spreads.triad.positions.thesisDesc',     x: 0.2, y: 0.5 },
-      { id: 'antithesis', labelKey: 'spreads.triad.positions.antithesis', descriptionKey: 'spreads.triad.positions.antithesisDesc', x: 0.5, y: 0.5 },
-      { id: 'synthesis',  labelKey: 'spreads.triad.positions.synthesis',  descriptionKey: 'spreads.triad.positions.synthesisDesc',  x: 0.8, y: 0.5 },
     ],
   },
 
@@ -94,7 +64,7 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     nameKey: 'spreads.celticCross.name',
     descriptionKey: 'spreads.celticCross.description',
     cardCount: 10,
-    isConstellation: false,
+    isFreeReading: false,
     previewLayout: 'cross',
     positions: [
       // Central cross
@@ -118,7 +88,7 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     nameKey: 'spreads.horseshoe.name',
     descriptionKey: 'spreads.horseshoe.description',
     cardCount: 7,
-    isConstellation: false,
+    isFreeReading: false,
     previewLayout: 'free',
     positions: [
       { id: 'past',      labelKey: 'spreads.horseshoe.positions.past',      descriptionKey: 'spreads.horseshoe.positions.pastDesc',      x: 0.12, y: 0.20 },
@@ -137,7 +107,7 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     nameKey: 'spreads.zodiac.name',
     descriptionKey: 'spreads.zodiac.description',
     cardCount: 12,
-    isConstellation: false,
+    isFreeReading: false,
     previewLayout: 'circle',
     positions: Array.from({ length: 12 }, (_, i) => {
       const angle = (i * 30 - 90) * (Math.PI / 180);
@@ -158,7 +128,7 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     nameKey: 'spreads.yearlyCalendar.name',
     descriptionKey: 'spreads.yearlyCalendar.description',
     cardCount: 13,
-    isConstellation: false,
+    isFreeReading: false,
     previewLayout: 'circle',
     positions: [
       // 12 months in a circle
@@ -178,38 +148,17 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     ],
   },
 
-  // ── Birthday / Solar Return (9 cards) ─────────────────────────
+  // ── Free Reading (free / user-placed) ──────────────────────────
   {
-    id: 'birthday-solar',
-    nameKey: 'spreads.birthdaySolar.name',
-    descriptionKey: 'spreads.birthdaySolar.description',
-    cardCount: 9,
-    isConstellation: false,
-    previewLayout: 'grid',
-    positions: [
-      { id: 'year-theme',   labelKey: 'spreads.birthdaySolar.positions.yearTheme',   descriptionKey: 'spreads.birthdaySolar.positions.yearThemeDesc',   x: 0.5,  y: 0.18 },
-      { id: 'inner-self',   labelKey: 'spreads.birthdaySolar.positions.innerSelf',   descriptionKey: 'spreads.birthdaySolar.positions.innerSelfDesc',   x: 0.25, y: 0.38 },
-      { id: 'focus',        labelKey: 'spreads.birthdaySolar.positions.focus',        descriptionKey: 'spreads.birthdaySolar.positions.focusDesc',        x: 0.5,  y: 0.38 },
-      { id: 'outer-world',  labelKey: 'spreads.birthdaySolar.positions.outerWorld',  descriptionKey: 'spreads.birthdaySolar.positions.outerWorldDesc',  x: 0.75, y: 0.38 },
-      { id: 'challenge',    labelKey: 'spreads.birthdaySolar.positions.challenge',   descriptionKey: 'spreads.birthdaySolar.positions.challengeDesc',   x: 0.25, y: 0.62 },
-      { id: 'opportunity',  labelKey: 'spreads.birthdaySolar.positions.opportunity', descriptionKey: 'spreads.birthdaySolar.positions.opportunityDesc', x: 0.5,  y: 0.62 },
-      { id: 'support',      labelKey: 'spreads.birthdaySolar.positions.support',     descriptionKey: 'spreads.birthdaySolar.positions.supportDesc',     x: 0.75, y: 0.62 },
-      { id: 'lesson',       labelKey: 'spreads.birthdaySolar.positions.lesson',      descriptionKey: 'spreads.birthdaySolar.positions.lessonDesc',      x: 0.35, y: 0.82 },
-      { id: 'gift',         labelKey: 'spreads.birthdaySolar.positions.gift',        descriptionKey: 'spreads.birthdaySolar.positions.giftDesc',        x: 0.65, y: 0.82 },
-    ],
-  },
-
-  // ── Constellation (free / user-placed) ────────────────────────
-  {
-    id: 'constellation',
-    nameKey: 'spreads.constellation.name',
-    descriptionKey: 'spreads.constellation.description',
+    id: 'free-reading',
+    nameKey: 'spreads.freeReading.name',
+    descriptionKey: 'spreads.freeReading.description',
     cardCount: 0,
-    isConstellation: true,
+    isFreeReading: true,
     previewLayout: 'free',
     positions: [],
     minCards: 1,
-    maxCards: 22,
+    maxCards: 78,
   },
 ];
 

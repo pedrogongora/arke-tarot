@@ -7,6 +7,7 @@ export interface ReadingSlice {
   aiStatus: AIStatus;
   aiStreamBuffer: string;
   aiError: string | null;
+  isDirty: boolean;
 
   initReading: (spread: SpreadDefinition) => void;
   addDrawnCard: (drawnCard: DrawnCard) => void;
@@ -18,6 +19,7 @@ export interface ReadingSlice {
   appendAIStream: (chunk: string) => void;
   setAIError: (err: string | null) => void;
   finalizeAIInterpretation: (provider: AIProviderName, model: string) => void;
+  markSaved: () => void;
   clearReading: () => void;
 }
 
@@ -31,6 +33,7 @@ export function createReadingSlice(
     aiStatus: 'idle',
     aiStreamBuffer: '',
     aiError: null,
+    isDirty: true,
 
     initReading: (spread) => {
       const { v4: uuid } = require('uuid') as typeof import('uuid');
@@ -48,6 +51,7 @@ export function createReadingSlice(
         aiStatus: 'idle',
         aiStreamBuffer: '',
         aiError: null,
+        isDirty: true,
       }));
     },
 
@@ -59,6 +63,7 @@ export function createReadingSlice(
             ...s.activeReading,
             drawnCards: [...s.activeReading.drawnCards, drawnCard],
           },
+          isDirty: true,
         };
       });
     },
@@ -75,6 +80,7 @@ export function createReadingSlice(
                 : dc
             ),
           },
+          isDirty: true,
         };
       });
     },
@@ -87,6 +93,7 @@ export function createReadingSlice(
             ...s.activeReading,
             drawnCards: s.activeReading.drawnCards.filter((dc) => dc.card.id !== cardId),
           },
+          isDirty: true,
         };
       });
     },
@@ -94,7 +101,7 @@ export function createReadingSlice(
     setNotes: (notes) => {
       set((s) => {
         if (!s.activeReading) return {};
-        return { activeReading: { ...s.activeReading, notes } };
+        return { activeReading: { ...s.activeReading, notes }, isDirty: true };
       });
     },
 
@@ -129,6 +136,8 @@ export function createReadingSlice(
       });
     },
 
+    markSaved: () => set(() => ({ isDirty: false })),
+
     clearReading: () => {
       set(() => ({
         activeReading: null,
@@ -137,6 +146,7 @@ export function createReadingSlice(
         aiStatus: 'idle',
         aiStreamBuffer: '',
         aiError: null,
+        isDirty: true,
       }));
     },
   };

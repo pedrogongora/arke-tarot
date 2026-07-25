@@ -14,7 +14,7 @@ Add one object to the `SPREAD_DEFINITIONS` array in `src/data/spreads.ts`. Then 
   nameKey: 'spreads.myNewSpread.name',
   descriptionKey: 'spreads.myNewSpread.description',
   cardCount: 3,
-  isConstellation: false,
+  isFreeReading: false,
   previewLayout: 'linear',
   positions: [
     {
@@ -41,9 +41,9 @@ Position coordinates are normalized in a 4:3 bounding box:
 
 The `rotation` field (degrees) rotates a card in the canvas. The Celtic Cross uses `rotation: 90` for the crossing card. Cards rotated 180° are visually reversed (for reversed card display).
 
-## Constellation Spreads
+## Free Reading Spreads
 
-Constellation spreads have `isConstellation: true`, `cardCount: 0`, and an empty `positions: []` array. The user places cards freely on the canvas. Each placed card stores its pixel coordinates (`canvasX`, `canvasY`) and optionally a custom label.
+Free Reading spreads have `isFreeReading: true`, `cardCount: 0`, and an empty `positions: []` array. The user places cards freely on the canvas. Each placed card stores its pixel coordinates (`canvasX`, `canvasY`) and optionally a custom label.
 
 ## Predefined Spreads
 
@@ -52,11 +52,8 @@ Constellation spreads have `isConstellation: true`, `cardCount: 0`, and an empty
 | `one-card` | 1 | linear |
 | `two-card` | 2 | linear |
 | `three-card-ppf` | 3 | linear |
-| `three-card-mbs` | 3 | linear |
 | `three-card-sao` | 3 | linear |
-| `triad` | 3 | linear |
 | `celtic-cross` | 10 | cross |
 | `zodiac` | 12 | circle |
 | `yearly-calendar` | 13 | circle |
-| `birthday-solar` | 9 | grid |
-| `constellation` | variable | free |
+| `free-reading` | variable | free |

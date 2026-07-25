@@ -48,18 +48,6 @@
         "futureDesc": "La dirección hacia la que se mueven las cosas. Esta carta muestra un resultado probable o energía entrante basada en el impulso actual. No es un destino fijo — úsala como guía para las elecciones que aún tienes."
       }
     },
-    "threeCardMBS": {
-      "name": "Tres Cartas — Mente / Cuerpo / Espíritu",
-      "description": "Una visión holística de tu bienestar en las dimensiones mental, física y espiritual.",
-      "positions": {
-        "mind": "Mente",
-        "mindDesc": "Tus pensamientos, creencias y estado mental. Esta carta refleja lo que te estás diciendo a ti mismo, las historias que corren en el fondo y la calidad de tu atención. Observa en qué sigues pensando.",
-        "body": "Cuerpo",
-        "bodyDesc": "Salud física, energía y realidad material. Esta carta habla de tu cuerpo, hogar, finanzas y relación con el mundo físico. Presta atención a dónde lo sientes literalmente en tu cuerpo.",
-        "spirit": "Espíritu",
-        "spiritDesc": "Tu estado espiritual, intuición y yo superior. Esta carta señala lo que tu alma está pidiendo — la corriente más profunda bajo la vida cotidiana. A menudo habla a través de sentimientos, símbolos y un saber silencioso más que por lógica."
-      }
-    },
     "threeCardSAO": {
       "name": "Tres Cartas — Situación / Acción / Resultado",
       "description": "Diagnostica una situación, sugiere una acción y muestra el resultado probable.",
@@ -70,18 +58,6 @@
         "actionDesc": "La acción o enfoque recomendado. Esta carta sugiere cómo relacionarte: qué energía traer, qué movimiento hacer o qué postura interior te servirá mejor. Apunta hacia la respuesta más alineada.",
         "outcome": "Resultado",
         "outcomeDesc": "El resultado probable si sigues este camino. Esta carta muestra lo que emerge cuando tomas la acción sugerida. Es condicional — cambia a medida que cambian tus elecciones y tu estado interior."
-      }
-    },
-    "triad": {
-      "name": "La Tríada",
-      "description": "Una tirada dialéctica: tesis, antítesis, síntesis. Ideal para resolver tensiones.",
-      "positions": {
-        "thesis": "Tesis",
-        "thesisDesc": "La posición inicial, afirmación o fuerza. Esta carta representa lo que se sostiene, afirma o ejecuta — el punto de partida de una tensión y la energía desde la que has estado operando.",
-        "antithesis": "Antítesis",
-        "antithesisDesc": "La fuerza opuesta, contraposición o desafío. Esta carta revela lo que empuja hacia atrás o lo que se resiste. Exige reconocimiento en lugar de rechazo — su voz contiene algo esencial.",
-        "synthesis": "Síntesis",
-        "synthesisDesc": "La resolución, integración o verdad superior. Esta carta muestra lo que se vuelve posible cuando ambas fuerzas son verdaderamente escuchadas. A menudo apunta más allá del conflicto original hacia algo genuinamente nuevo."
       }
     },
     "celticCross": {
@@ -192,32 +168,8 @@
         "themeDesc": "La energía y lección predominante del año completo. Esta carta central actúa como el alma de la lectura — el hilo que recorre los doce meses y la invitación más profunda que este año sostiene para ti."
       }
     },
-    "birthdaySolar": {
-      "name": "Tirada de Cumpleaños / Retorno Solar",
-      "description": "Un pronóstico personal anual para el año que comienza, idealmente leído en o cerca de tu cumpleaños.",
-      "positions": {
-        "yearTheme": "Tema del Año",
-        "yearThemeDesc": "La energía y lección general de tu nuevo año. Esta carta establece el tono para todo lo que viene — la invitación central, la calidad de energía con la que trabajarás y el propósito más profundo que este ciclo sostiene.",
-        "innerSelf": "Ser Interior",
-        "innerSelfDesc": "Tu mundo interno, sentimientos e inconsciente. Esta carta revela lo que está vivo bajo la superficie: la corriente emocional, el trabajo interior que llama atención, el yo que solo tú conoces.",
-        "focus": "Enfoque",
-        "focusDesc": "Hacia dónde dirigir tu atención y energía. Esta carta señala el área o cualidad más merecedora de tu inversión este año — donde presentarte plenamente dará el retorno más significativo.",
-        "outerWorld": "Mundo Exterior",
-        "outerWorldDesc": "Cómo apareces ante los demás y el entorno externo. Esta carta refleja la cara que estás presentando al mundo y lo que se mueve en tu vida exterior: tus circunstancias, relaciones y presencia pública.",
-        "challenge": "Desafío",
-        "challengeDesc": "El principal desafío u obstáculo que enfrentarás. Esta carta nombra una dificultad que no está aquí para derrotarte sino para desarrollarte. Comprenderla con anticipación te permite encontrarla con mayor conciencia y elección.",
-        "opportunity": "Oportunidad",
-        "opportunityDesc": "La principal oportunidad o regalo disponible para ti. Esta carta señala una apertura — un área donde, si avanzas con intención, algo significativo y duradero puede emerger en el año que viene.",
-        "support": "Apoyo",
-        "supportDesc": "Qué o quién te apoyará durante el año. Esta carta revela el recurso, relación, cualidad o práctica que será tu ancla y aliado más confiable cuando las cosas se pongan difíciles.",
-        "lesson": "Lección",
-        "lessonDesc": "La lección espiritual o personal clave de este año. Esta carta nombra el tema que tu alma está trabajando para comprender e integrar — sabiduría que llevarás mucho más allá de este año.",
-        "gift": "Don",
-        "giftDesc": "El don que recibirás o desarrollarás. Esta carta señala algo que emergerá a través de las experiencias de este año: una capacidad, una claridad o una cualidad que llegarás a poseer más plenamente."
-      }
-    },
-    "constellation": {
-      "name": "Tirada Constelación",
+    "freeReading": {
+      "name": "Tirada Libre",
       "description": "Una tirada libre donde colocas las cartas de forma intuitiva en una superficie abierta. Asigna roles y posiciones según te parezca correcto, luego interpreta según dónde cae cada carta.",
       "positions": {}
     }
@@ -257,7 +209,7 @@
       "copied": "¡Copiado!",
       "promptLabel": "Prompt Generado"
     },
-    "constellation": {
+    "freeReading": {
       "instructions": "Haz clic en \"Agregar Carta\" para sacar y etiquetar cada carta, luego arrástrala para posicionarla.",
       "addCard": "Agregar Carta",
       "editLabel": "Editar Etiqueta",
@@ -451,7 +403,7 @@
     "appDescription": "Arké Tarot es una herramienta gratuita y centrada en la privacidad para lecturas de tarot. Saca cartas de un mazo de 78 cartas en múltiples tipos de tiradas, toma notas y exporta tu lectura como imagen o como prompt para cualquier asistente de IA — sin registros ni cuentas.",
     "featuresTitle": "Características",
     "feature1": "Mazo de 78 cartas con significados en posición normal e invertida",
-    "feature2": "Múltiples tiradas: Cruz Celta, Tres Cartas, Cinco Cartas, Herradura y Constelación",
+    "feature2": "Múltiples tiradas: Cruz Celta, Tres Cartas, Cinco Cartas, Herradura y Tirada Libre",
     "feature3": "Exporta tu tirada como imagen (PNG)",
     "feature4": "Genera un prompt para cualquier asistente de IA (Claude, ChatGPT, DeepSeek y más)",
     "feature5": "Registro de lecturas guardado localmente en tu navegador",
@@ -484,7 +436,7 @@
     "howToUseIntro": "Sigue estos pasos para iniciar una lectura:",
     "step1": "Ve a Nueva Lectura y elige una tirada.",
     "step2": "Baraja el mazo y saca las cartas una a una o todas a la vez.",
-    "step3": "Para la tirada Constelación, añade cartas libremente y arrástralas para posicionarlas.",
+    "step3": "Para la tirada libre, añade cartas libremente y arrástralas para posicionarlas.",
     "step4": "Escribe tus reflexiones en el área de notas debajo de la tirada.",
     "step5": "Guarda la lectura en tu Registro para consultarla después.",
     "exportTitle": "Exportar tu Lectura",

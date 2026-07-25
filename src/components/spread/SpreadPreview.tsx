@@ -8,7 +8,7 @@ interface SpreadPreviewProps {
 
 /** Renders a miniature static diagram of a spread's card positions using plain divs. */
 export function SpreadPreview({ spread, className }: SpreadPreviewProps) {
-  if (spread.isConstellation) {
+  if (spread.isFreeReading) {
     return (
       <div className={cn('w-full aspect-[4/3] relative bg-background/50 rounded-lg border border-border flex items-center justify-center', className)}>
         <span className="text-2xl text-muted">✦✦✦</span>

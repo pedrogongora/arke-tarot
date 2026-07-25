@@ -15,13 +15,16 @@ export function ReadingActions() {
   const locale = useLocale();
   const router = useRouter();
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
   const [showCopyPrompt, setShowCopyPrompt] = useState(false);
 
   const activeReading = useReadingStore((s) => s.activeReading);
   const activeSpread = useReadingStore((s) => s.activeSpread);
   const clearReading = useReadingStore((s) => s.clearReading);
+  const isDirty = useReadingStore((s) => s.isDirty);
+  const markSaved = useReadingStore((s) => s.markSaved);
   const addReading = useLogStore((s) => s.addReading);
+  const updateReading = useLogStore((s) => s.updateReading);
+  const getReading = useLogStore((s) => s.getReading);
 
   const canSave = !!activeReading && activeReading.drawnCards.length > 0;
 
@@ -29,9 +32,13 @@ export function ReadingActions() {
     if (!activeReading) return;
     setSaving(true);
     const reading: Reading = { ...activeReading, id: activeReading.id || uuid() };
-    addReading(reading);
+    if (getReading(reading.id)) {
+      updateReading(reading.id, reading);
+    } else {
+      addReading(reading);
+    }
     setSaving(false);
-    setSaved(true);
+    markSaved();
   };
 
   const handleNew = () => {
@@ -42,8 +49,8 @@ export function ReadingActions() {
   return (
     <>
       <div className="flex items-center gap-2 px-4 py-2.5 border-t border-border">
-        <Button onClick={handleSave} disabled={!canSave || saving || saved} variant="primary" size="sm" className="flex-1">
-          {saving ? t('saving') : saved ? t('saved') : t('save')}
+        <Button onClick={handleSave} disabled={!canSave || saving || !isDirty} variant="primary" size="sm" className="flex-1">
+          {saving ? t('saving') : !isDirty ? t('saved') : t('save')}
         </Button>
 
         {canSave && (
