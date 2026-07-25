@@ -93,7 +93,7 @@ export function SpreadReadingView({ spreadId }: SpreadReadingViewProps) {
   );
 
   const allDrawn = spread.isFreeReading
-    ? drawnCards.length >= (spread.maxCards ?? 22)
+    ? drawnCards.length >= (spread.maxCards ?? 78)
     : drawnCount >= (spread?.positions.length ?? 0);
 
   return (
@@ -120,7 +120,7 @@ export function SpreadReadingView({ spreadId }: SpreadReadingViewProps) {
             <div className="flex items-center gap-2">
               {drawnCards.length > 0 && (
                 <span className="text-xs text-muted tabular-nums">
-                  {drawnCards.length} / {spread.maxCards ?? 22}
+                  {drawnCards.length} / {spread.maxCards ?? 78}
                 </span>
               )}
               <Button

@@ -209,7 +209,7 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     previewLayout: 'free',
     positions: [],
     minCards: 1,
-    maxCards: 22,
+    maxCards: 78,
   },
 ];
 
