@@ -137,6 +137,7 @@ export function CopyPromptModal({ spread, drawnCards, notes, locale, onClose }: 
 
           {includeReflections && (
             <textarea
+              autoFocus
               value={reflections}
               onChange={(e) => setReflections(e.target.value)}
               placeholder={t('reflectionsPlaceholder')}

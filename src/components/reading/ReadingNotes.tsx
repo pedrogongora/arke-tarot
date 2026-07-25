@@ -40,6 +40,7 @@ export function ReadingNotes({ className }: { className?: string }) {
       </button>
       {expanded && (
         <textarea
+          autoFocus
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder={t('placeholder')}
