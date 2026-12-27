@@ -170,11 +170,10 @@ const PALETTE_COLORS: Record<ColorPalette, [string, string, string]> = {
   forest:    ['#5fa874', '#122018', '#c4874e'],
   crimson:   ['#e05858', '#2a1010', '#d4a060'],
   celestial: ['#6688dd', '#101830', '#9999ee'],
-  custom:    ['#888888', '#222222', '#aaaaaa'],
 };
 
 function PaletteSwatch({ palette }: { palette: ColorPalette }) {
-  const [primary, surface, accent] = PALETTE_COLORS[palette] ?? ['#888', '#222', '#aaa'];
+  const [primary, surface, accent] = PALETTE_COLORS[palette];
   return (
     <div className="flex gap-1">
       {[primary, surface, accent].map((color, i) => (

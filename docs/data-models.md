@@ -47,7 +47,6 @@ interface SpreadDefinition {
   cardCount: number;      // 0 for free-reading (variable)
   positions: SpreadPosition[];
   isFreeReading: boolean;
-  previewLayout: 'linear' | 'grid' | 'cross' | 'circle' | 'free';  // currently unused
   minCards?: number;      // free-reading only
   maxCards?: number;
 }
@@ -88,43 +87,27 @@ interface Reading {
 
 ## UserSettings
 
-Persisted to localStorage via Zustand's `persist` middleware. `locale` records the last language chosen; the URL decides which language is shown. The `custom` palette and the `ai*` fields have no UI.
+Persisted to localStorage via Zustand's `persist` middleware. `locale` records the last language chosen; the URL decides which language is shown. Version 1 of the store dropped the old AI and custom palette fields; see `migrateSettings` in `src/store/settingsSlice.ts`. When adding a field, give it a default in `DEFAULT_SETTINGS` and raise `SETTINGS_VERSION` so existing users receive it.
 
 ```typescript
 interface UserSettings {
   locale: 'en' | 'es';
   themeMode: 'light' | 'dark' | 'system';
-  colorPalette: 'midnight' | 'forest' | 'crimson' | 'celestial' | 'custom';
-  customPaletteHex?: { primary: string; surface: string; accent: string };
+  colorPalette: 'midnight' | 'forest' | 'crimson' | 'celestial';
   reversalEnabled: boolean;
   reversalChance: number;  // 0–1, probability a drawn card is reversed (default 0.33)
-  aiProvider: 'claude' | 'openai' | 'deepseek' | 'none';
-  aiApiKey?: string;
-  aiModel?: string;
 }
 ```
 
-## AI types
+## AIResponse
 
-Used only by code that is not currently active, apart from `Reading.aiInterpretation`, which the log displays if present. `src/lib/ai/types.ts` has its own version of these. See [ai-integration.md](ai-integration.md).
+Nothing creates these any more, but the log shows `Reading.aiInterpretation` if an older reading has one.
 
 ```typescript
-interface AIRequest {
-  spread: SpreadDefinition;
-  drawnCards: DrawnCard[];
-  notes: string;
-  locale: 'en' | 'es';
-}
-
 interface AIResponse {
   text: string;
-  provider: AIProviderName;
+  provider: string;
   model: string;
   generatedAt: string;
-}
-
-interface AIProvider {
-  name: AIProviderName;
-  interpret(req: AIRequest, apiKey: string, model: string): AsyncGenerator<string>;
 }
 ```

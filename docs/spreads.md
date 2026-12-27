@@ -6,19 +6,19 @@ Spreads are `SpreadDefinition` objects in `src/data/spreads.ts`. The canvas, rea
 
 ## Predefined Spreads
 
-| id | Cards | `previewLayout` |
-|---|---|---|
-| `one-card` | 1 | linear |
-| `two-card` | 2 | linear |
-| `three-card-ppf` | 3 | linear |
-| `three-card-sao` | 3 | linear |
-| `celtic-cross` | 10 | cross |
-| `horseshoe` | 7 | free |
-| `zodiac` | 12 | circle |
-| `yearly-calendar` | 13 | circle |
-| `free-reading` | 1–78 | free |
+| id | Cards |
+|---|---|
+| `one-card` | 1 |
+| `two-card` | 2 |
+| `three-card-ppf` | 3 |
+| `three-card-sao` | 3 |
+| `celtic-cross` | 10 |
+| `horseshoe` | 7 |
+| `zodiac` | 12 |
+| `yearly-calendar` | 13 |
+| `free-reading` | 1–78 |
 
-`previewLayout` is required by the type but nothing reads it; previews are drawn from `positions`.
+Selector previews are drawn from `positions`.
 
 ## Adding a Fixed Spread
 
@@ -34,7 +34,6 @@ The selector, static routes and canvas pick it up automatically.
   descriptionKey: 'spreads.myNewSpread.description',
   cardCount: 1,                 // must equal positions.length
   isFreeReading: false,
-  previewLayout: 'linear',
   positions: [
     {
       id: 'focus',              // unique within the spread

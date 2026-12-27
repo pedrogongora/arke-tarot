@@ -4,7 +4,6 @@
     "reading": "New Reading",
     "log": "Reading Log",
     "settings": "Settings",
-    "cards": "Card Library",
     "about": "About",
     "help": "Help",
     "menuOpen": "Open menu",
@@ -178,29 +177,18 @@
   },
   "reading": {
     "selectSpread": "Choose a Spread",
-    "shuffle": "Shuffle the Deck",
     "draw": "Draw Card",
     "drawAll": "Draw All",
-    "reversed": "Reversed",
-    "upright": "Upright",
-    "position": "Position",
     "notes": {
       "label": "Consultation & Reflections",
       "placeholder": "Write about your consultation, thoughts, feelings, and reflections on this reading..."
     },
     "actions": {
       "save": "Save",
-      "interpret": "AI Interpretation",
-      "interpreting": "Consulting...",
       "new": "New",
       "saving": "Saving...",
       "saved": "Saved",
       "copyPrompt": "AI Prompt"
-    },
-    "ai": {
-      "loading": "Consulting the oracle...",
-      "error": "The connection failed. Please try again.",
-      "configure": "Configure an AI provider in Settings to get detailed interpretations."
     },
     "copyPrompt": {
       "title": "Copy Reading Prompt",
@@ -214,8 +202,6 @@
     "freeReading": {
       "instructions": "Click \"Add Card\" to draw and label each card, then drag to position it.",
       "addCard": "Add Card",
-      "editLabel": "Edit Label",
-      "removeCard": "Remove Card",
       "labelDialog": {
         "title": "Name This Card",
         "prompt": "What role does this card play in your reading?",
@@ -233,8 +219,6 @@
     "cards": "cards",
     "card": "card",
     "startReading": "Start a Reading",
-    "date": "Date",
-    "spread": "Spread",
     "aiInterpretation": "AI Interpretation",
     "deleteReading": "Delete Reading",
     "confirmDelete": "Are you sure you want to delete this reading? This cannot be undone.",
@@ -247,7 +231,6 @@
     "reversed": "Reversed",
     "description": "Description",
     "keywords": "Keywords",
-    "element": "Element",
     "elements": {
       "fire": "Fire",
       "water": "Water",
@@ -270,7 +253,6 @@
   },
   "settings": {
     "title": "Settings",
-    "saved": "Settings saved",
     "language": {
       "label": "Language",
       "en": "English",
@@ -287,39 +269,17 @@
       "midnight": "Midnight",
       "forest": "Forest",
       "crimson": "Crimson",
-      "celestial": "Celestial",
-      "custom": "Custom"
-    },
-    "customPalette": {
-      "label": "Custom Colors",
-      "primary": "Primary",
-      "surface": "Surface",
-      "accent": "Accent"
+      "celestial": "Celestial"
     },
     "reversal": {
       "label": "Allow Reversed Cards",
       "chanceLabel": "Reversal Probability",
       "chanceHint": "Probability that a drawn card is reversed (0 = never, 1 = always)"
-    },
-    "ai": {
-      "label": "AI Interpretation",
-      "provider": "Provider",
-      "apiKey": "API Key",
-      "apiKeyPlaceholder": "Enter your API key",
-      "apiKeyHint": "Your key is stored locally and never sent to our servers.",
-      "model": "Model",
-      "none": "None (disabled)",
-      "claude": "Claude (Anthropic)",
-      "openai": "ChatGPT (OpenAI)",
-      "deepseek": "DeepSeek"
     }
   },
   "common": {
     "close": "Close",
-    "back": "Back",
-    "loading": "Loading...",
-    "error": "Something went wrong.",
-    "retry": "Try again"
+    "back": "Back"
   },
   "cards": {
     "ar00": {
@@ -534,7 +494,6 @@
     "wands14": { "name": "King of Wands", "upright": "Vision, entrepreneurship, leadership, inspiration, bold action", "reversed": "Impulsiveness, overbearing, ruthlessness, hasty decisions", "description": "A king sits on a throne decorated with lions and salamanders, his wand blooming with life. The King of Wands is the visionary leader — passionate, creative, and driven to realize his vision at scale.", "keywords": "vision, leadership, honor, entrepreneur" }
   },
   "about": {
-    "title": "About Arké Tarot",
     "appSection": "What is Arké Tarot?",
     "appDescription": "Arké Tarot is a free, privacy-first tool for tarot readings. Draw cards from a 78-card deck across multiple spread types, take notes, and export your reading as an image or a prompt for any AI assistant — no account required.",
     "featuresTitle": "Features",

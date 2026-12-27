@@ -37,18 +37,19 @@ src/
 │   ├── canvas/                 SpreadCanvas, renderer hook, interaction hook, geometry
 │   ├── spread/                 SpreadSelector, SpreadPreview
 │   ├── card/                   CardImage, CardDetail
-│   ├── reading/                ReadingPanel, ReadingNotes, ReadingActions, CopyPromptModal, InterpretationBlock
+│   ├── reading/                ReadingPanel, ReadingNotes, ReadingActions, CopyPromptModal
 │   ├── log/                    ReadingCard, ReadingDetail
-│   └── ui/                     Button, Modal, Spinner, LocaleSwitcher
+│   └── ui/                     Button, Modal, LocaleSwitcher
 ├── data/                       cards.ts, spreads.ts, cardImages.ts
 ├── i18n/                       next-intl routing and message loading
 ├── lib/
-│   ├── ai/                     Copy-prompt builder, plus unused provider code
-│   ├── storage/                Legacy-reading normalisation, plus unused read helpers
+│   ├── ai/                     Copy-prompt builder
+│   ├── storage/                Legacy-reading normalisation
+│   ├── hooks/                  useSwitchLocale
+│   ├── metadata.ts             Metadata shared by the root layouts
 │   └── utils/                  cn(), shuffle/draw helpers
 ├── store/                      Slices and store hooks
-├── types/                      Shared types
-└── middleware.ts               No effect under static export
+└── types/                      Shared types
 ```
 
 ## Rendering Model
@@ -67,9 +68,9 @@ src/
 
 | Store | localStorage key | Contents |
 |---|---|---|
-| `useSettingsStore` | `tarot-settings` | `UserSettings`; also applies the theme to `<html>` |
+| `useSettingsStore` | `tarot-settings` (version 1) | `UserSettings`; also applies the theme to `<html>` |
 | `useLogStore` | `tarot-log` (version 1) | Saved readings, newest first |
-| `useReadingStore` | not persisted | Active reading, spread, `isDirty`, AI status fields |
+| `useReadingStore` | not persisted | Active reading, spread, `isDirty` |
 
 `isDirty` controls the Save button. Edits set it to true and `markSaved()` clears it. Saving again updates the existing log entry with the same ID.
 

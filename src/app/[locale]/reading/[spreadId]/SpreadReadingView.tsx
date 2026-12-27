@@ -8,7 +8,6 @@ import { SpreadCanvas } from '@/components/canvas/SpreadCanvas';
 import { ReadingPanel } from '@/components/reading/ReadingPanel';
 import { ReadingNotes } from '@/components/reading/ReadingNotes';
 import { ReadingActions } from '@/components/reading/ReadingActions';
-import { InterpretationBlock } from '@/components/reading/InterpretationBlock';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { useReadingStore, useSettings } from '@/store';
@@ -169,7 +168,6 @@ export function SpreadReadingView({ spreadId }: SpreadReadingViewProps) {
             selectedCardId={selectedCardId}
             onCardSelect={setSelectedCardId}
           />
-          <InterpretationBlock />
         </div>
 
         <div className="flex-shrink-0 border-t border-border">

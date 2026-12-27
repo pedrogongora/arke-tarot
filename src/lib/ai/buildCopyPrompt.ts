@@ -1,5 +1,13 @@
 import type { SupportedLocale } from '@/types';
-import type { ResolvedCard } from './types';
+
+/** A drawn card with its text already translated. */
+export interface ResolvedCard {
+  positionLabel: string;
+  positionDesc: string;
+  cardName: string;
+  orientation: 'upright' | 'reversed';
+  meaning: string;
+}
 
 interface CopyPromptRequest {
   resolvedSpreadName: string;

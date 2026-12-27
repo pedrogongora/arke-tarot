@@ -4,7 +4,6 @@
     "reading": "Nueva Lectura",
     "log": "Registro de Lecturas",
     "settings": "Configuración",
-    "cards": "Biblioteca de Cartas",
     "about": "Acerca de",
     "help": "Ayuda",
     "menuOpen": "Abrir menú",
@@ -178,29 +177,18 @@
   },
   "reading": {
     "selectSpread": "Elige una Tirada",
-    "shuffle": "Barajar el Mazo",
     "draw": "Sacar Carta",
     "drawAll": "Sacar Todas",
-    "reversed": "Invertida",
-    "upright": "Al Derecho",
-    "position": "Posición",
     "notes": {
       "label": "Consulta y Reflexiones",
       "placeholder": "Escribe sobre tu consulta, tus pensamientos, sentimientos y reflexiones sobre esta lectura..."
     },
     "actions": {
       "save": "Guardar",
-      "interpret": "Interpretación IA",
-      "interpreting": "Consultando...",
       "new": "Nueva",
       "saving": "Guardando...",
       "saved": "Guardada",
       "copyPrompt": "Prompt IA"
-    },
-    "ai": {
-      "loading": "Consultando el oráculo...",
-      "error": "La conexión falló. Por favor intenta de nuevo.",
-      "configure": "Configura un proveedor de IA en Configuración para obtener interpretaciones detalladas."
     },
     "copyPrompt": {
       "title": "Copiar Prompt de Lectura",
@@ -214,8 +202,6 @@
     "freeReading": {
       "instructions": "Haz clic en \"Agregar Carta\" para sacar y etiquetar cada carta, luego arrástrala para posicionarla.",
       "addCard": "Agregar Carta",
-      "editLabel": "Editar Etiqueta",
-      "removeCard": "Eliminar Carta",
       "labelDialog": {
         "title": "Nombra Esta Carta",
         "prompt": "¿Qué rol juega esta carta en tu lectura?",
@@ -233,8 +219,6 @@
     "cards": "cartas",
     "card": "carta",
     "startReading": "Iniciar una Lectura",
-    "date": "Fecha",
-    "spread": "Tirada",
     "aiInterpretation": "Interpretación de IA",
     "deleteReading": "Eliminar Lectura",
     "confirmDelete": "¿Estás seguro de que deseas eliminar esta lectura? Esta acción no se puede deshacer.",
@@ -247,7 +231,6 @@
     "reversed": "Invertida",
     "description": "Descripción",
     "keywords": "Palabras Clave",
-    "element": "Elemento",
     "elements": {
       "fire": "Fuego",
       "water": "Agua",
@@ -270,7 +253,6 @@
   },
   "settings": {
     "title": "Configuración",
-    "saved": "Configuración guardada",
     "language": {
       "label": "Idioma",
       "en": "English",
@@ -287,39 +269,17 @@
       "midnight": "Medianoche",
       "forest": "Bosque",
       "crimson": "Carmesí",
-      "celestial": "Celestial",
-      "custom": "Personalizada"
-    },
-    "customPalette": {
-      "label": "Colores Personalizados",
-      "primary": "Principal",
-      "surface": "Superficie",
-      "accent": "Acento"
+      "celestial": "Celestial"
     },
     "reversal": {
       "label": "Permitir Cartas Invertidas",
       "chanceLabel": "Probabilidad de Inversión",
       "chanceHint": "Probabilidad de que una carta salga invertida (0 = nunca, 1 = siempre)"
-    },
-    "ai": {
-      "label": "Interpretación IA",
-      "provider": "Proveedor",
-      "apiKey": "Clave API",
-      "apiKeyPlaceholder": "Ingresa tu clave API",
-      "apiKeyHint": "Tu clave se almacena localmente y nunca se envía a nuestros servidores.",
-      "model": "Modelo",
-      "none": "Ninguno (desactivado)",
-      "claude": "Claude (Anthropic)",
-      "openai": "ChatGPT (OpenAI)",
-      "deepseek": "DeepSeek"
     }
   },
   "common": {
     "close": "Cerrar",
-    "back": "Volver",
-    "loading": "Cargando...",
-    "error": "Algo salió mal.",
-    "retry": "Intentar de nuevo"
+    "back": "Volver"
   },
   "cards": {
     "ar00": { "name": "El Loco", "upright": "Nuevos comienzos, inocencia, espontaneidad, espíritu libre, aventura", "reversed": "Imprudencia, toma de riesgos, ingenuidad, insensatez, negligencia", "description": "El Loco se encuentra al borde de un precipicio, bolsa en mano, a punto de dar un paso hacia lo desconocido. Representa el potencial puro: el alma al inicio de su viaje, sin las cargas de la expectativa o el miedo.", "keywords": "comienzos, inocencia, espontaneidad, libertad" },
@@ -402,7 +362,6 @@
     "wands14": { "name": "Rey de Bastos", "upright": "Visión, emprendimiento, liderazgo, inspiración, acción audaz", "reversed": "Impulsividad, dominante, crueldad, decisiones apresuradas", "description": "Un rey se sienta en un trono decorado con leones y salamandras, su basto floreciendo con vida. El Rey de Bastos es el líder visionario — apasionado, creativo e impulsado a realizar su visión a gran escala.", "keywords": "visión, liderazgo, honor, espíritu emprendedor" }
   },
   "about": {
-    "title": "Acerca de Arké Tarot",
     "appSection": "¿Qué es Arké Tarot?",
     "appDescription": "Arké Tarot es una herramienta gratuita y centrada en la privacidad para lecturas de tarot. Saca cartas de un mazo de 78 cartas en múltiples tipos de tiradas, toma notas y exporta tu lectura como imagen o como prompt para cualquier asistente de IA — sin registros ni cuentas.",
     "featuresTitle": "Características",

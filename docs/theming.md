@@ -48,11 +48,10 @@ Four built-in palettes, each with light and dark variants:
 | `forest` | Dark green / copper — nature-grounded |
 | `crimson` | Deep red / ivory — passionate |
 | `celestial` | Indigo / silver — cosmic |
-| `custom` | User-defined primary, surface, accent colors. Supported in code but not offered in Settings; its other tokens are dark only |
 
 ## No-Flash on Load
 
-A small inline `<script>` in `src/components/layout/RootDocument.tsx` runs before React hydration. Simplified (the real script also applies custom colours and falls back to dark/midnight):
+A small inline `<script>` in `src/components/layout/RootDocument.tsx` runs before React hydration. Simplified (the real script also falls back to dark/midnight):
 
 ```html
 <script dangerouslySetInnerHTML={{ __html: `
@@ -96,15 +95,3 @@ The same logic exists in three places that must stay in step: the inline script 
 2. Add the name to `ColorPalette` in `src/types/index.ts`
 3. Add it to `PALETTES` and `PALETTE_COLORS` in `src/app/[locale]/settings/page.tsx`
 4. Add `settings.palette.<name>` to both message files
-
-## Custom Palette
-
-When `colorPalette === 'custom'`, three CSS custom properties are set as inline styles on `document.documentElement`:
-
-```typescript
-document.documentElement.style.setProperty('--primary', customPaletteHex.primary);
-document.documentElement.style.setProperty('--surface', customPaletteHex.surface);
-document.documentElement.style.setProperty('--accent', customPaletteHex.accent);
-```
-
-These override the palette-specific values because inline styles have higher specificity than `[data-palette]` selectors.

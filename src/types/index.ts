@@ -22,8 +22,6 @@ export interface SpreadPosition {
   rotation?: number;
 }
 
-export type PreviewLayout = 'linear' | 'grid' | 'cross' | 'circle' | 'free';
-
 export interface SpreadDefinition {
   id: string;
   nameKey: string;
@@ -31,7 +29,6 @@ export interface SpreadDefinition {
   cardCount: number;
   positions: SpreadPosition[];
   isFreeReading: boolean;
-  previewLayout: PreviewLayout;
   minCards?: number;
   maxCards?: number;
 }
@@ -56,53 +53,21 @@ export interface Reading {
 }
 
 export type ThemeMode = 'light' | 'dark' | 'system';
-export type ColorPalette = 'midnight' | 'forest' | 'crimson' | 'celestial' | 'custom';
-export type AIProviderName = 'claude' | 'openai' | 'deepseek' | 'none';
+export type ColorPalette = 'midnight' | 'forest' | 'crimson' | 'celestial';
 export type SupportedLocale = 'en' | 'es';
-
-export interface CustomPalette {
-  primary: string;
-  surface: string;
-  accent: string;
-}
 
 export interface UserSettings {
   locale: SupportedLocale;
   themeMode: ThemeMode;
   colorPalette: ColorPalette;
-  customPaletteHex?: CustomPalette;
   reversalEnabled: boolean;
   reversalChance: number;
-  aiProvider: AIProviderName;
-  aiApiKey?: string;
-  aiModel?: string;
 }
 
-export interface AIRequest {
-  spread: SpreadDefinition;
-  drawnCards: DrawnCard[];
-  notes: string;
-  locale: SupportedLocale;
-}
-
+/** The app no longer creates these, but the log still shows them on readings that have one. */
 export interface AIResponse {
   text: string;
-  provider: AIProviderName;
+  provider: string;
   model: string;
   generatedAt: string;
 }
-
-export interface AIProvider {
-  name: AIProviderName;
-  interpret(req: AIRequest, apiKey: string, model: string): AsyncGenerator<string>;
-}
-
-export type ReadingPhase =
-  | 'idle'
-  | 'selecting-spread'
-  | 'shuffling'
-  | 'drawing'
-  | 'reviewing'
-  | 'interpreting';
-
-export type AIStatus = 'idle' | 'loading' | 'streaming' | 'done' | 'error';

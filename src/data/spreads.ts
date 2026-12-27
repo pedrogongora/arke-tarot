@@ -8,7 +8,6 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     descriptionKey: 'spreads.oneCard.description',
     cardCount: 1,
     isFreeReading: false,
-    previewLayout: 'linear',
     positions: [
       { id: 'card', labelKey: 'spreads.oneCard.positions.card', descriptionKey: 'spreads.oneCard.positions.cardDesc', x: 0.5, y: 0.5 },
     ],
@@ -21,7 +20,6 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     descriptionKey: 'spreads.twoCard.description',
     cardCount: 2,
     isFreeReading: false,
-    previewLayout: 'linear',
     positions: [
       { id: 'option-a', labelKey: 'spreads.twoCard.positions.optionA', descriptionKey: 'spreads.twoCard.positions.optionADesc', x: 0.3, y: 0.5 },
       { id: 'option-b', labelKey: 'spreads.twoCard.positions.optionB', descriptionKey: 'spreads.twoCard.positions.optionBDesc', x: 0.7, y: 0.5 },
@@ -35,7 +33,6 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     descriptionKey: 'spreads.threeCardPPF.description',
     cardCount: 3,
     isFreeReading: false,
-    previewLayout: 'linear',
     positions: [
       { id: 'past',    labelKey: 'spreads.threeCardPPF.positions.past',    descriptionKey: 'spreads.threeCardPPF.positions.pastDesc',    x: 0.2, y: 0.5 },
       { id: 'present', labelKey: 'spreads.threeCardPPF.positions.present', descriptionKey: 'spreads.threeCardPPF.positions.presentDesc', x: 0.5, y: 0.5 },
@@ -50,7 +47,6 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     descriptionKey: 'spreads.threeCardSAO.description',
     cardCount: 3,
     isFreeReading: false,
-    previewLayout: 'linear',
     positions: [
       { id: 'situation', labelKey: 'spreads.threeCardSAO.positions.situation', descriptionKey: 'spreads.threeCardSAO.positions.situationDesc', x: 0.2, y: 0.5 },
       { id: 'action',    labelKey: 'spreads.threeCardSAO.positions.action',    descriptionKey: 'spreads.threeCardSAO.positions.actionDesc',    x: 0.5, y: 0.5 },
@@ -65,7 +61,6 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     descriptionKey: 'spreads.celticCross.description',
     cardCount: 10,
     isFreeReading: false,
-    previewLayout: 'cross',
     positions: [
       // Central cross
       { id: 'present',    labelKey: 'spreads.celticCross.positions.present',    descriptionKey: 'spreads.celticCross.positions.presentDesc',    x: 0.32, y: 0.5 },
@@ -89,7 +84,6 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     descriptionKey: 'spreads.horseshoe.description',
     cardCount: 7,
     isFreeReading: false,
-    previewLayout: 'free',
     positions: [
       { id: 'past',      labelKey: 'spreads.horseshoe.positions.past',      descriptionKey: 'spreads.horseshoe.positions.pastDesc',      x: 0.12, y: 0.20 },
       { id: 'present',   labelKey: 'spreads.horseshoe.positions.present',   descriptionKey: 'spreads.horseshoe.positions.presentDesc',   x: 0.23, y: 0.53 },
@@ -108,7 +102,6 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     descriptionKey: 'spreads.zodiac.description',
     cardCount: 12,
     isFreeReading: false,
-    previewLayout: 'circle',
     positions: Array.from({ length: 12 }, (_, i) => {
       const angle = (i * 30 - 90) * (Math.PI / 180);
       const r = 0.38;
@@ -129,7 +122,6 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     descriptionKey: 'spreads.yearlyCalendar.description',
     cardCount: 13,
     isFreeReading: false,
-    previewLayout: 'circle',
     positions: [
       // 12 months in a circle
       ...Array.from({ length: 12 }, (_, i) => {
@@ -155,7 +147,6 @@ export const SPREAD_DEFINITIONS: SpreadDefinition[] = [
     descriptionKey: 'spreads.freeReading.description',
     cardCount: 0,
     isFreeReading: true,
-    previewLayout: 'free',
     positions: [],
     minCards: 1,
     maxCards: 78,

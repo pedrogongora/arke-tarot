@@ -3,10 +3,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
-import { buildCopyPrompt } from '@/lib/ai/buildCopyPrompt';
+import { buildCopyPrompt, type ResolvedCard } from '@/lib/ai/buildCopyPrompt';
 import { cn } from '@/lib/utils/cn';
 import type { DrawnCard, SpreadDefinition, SupportedLocale } from '@/types';
-import type { ResolvedCard } from '@/lib/ai/types';
 
 interface CopyPromptModalProps {
   spread: SpreadDefinition | undefined;

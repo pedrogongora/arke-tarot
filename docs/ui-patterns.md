@@ -49,7 +49,6 @@ Notes and actions stay fixed at the bottom of the panel. Selection links both si
 |---|---|
 | `Button` | `variant`: primary, secondary, ghost, danger. `size`: sm, md, lg |
 | `Modal` | Native `<dialog>` with `open`, `onClose`, `title`. Handles Escape and backdrop clicks |
-| `Spinner` | `size`: sm, md, lg |
 | `CardImage` | Card art with base path, sizing and reversal. Prefer it to raw `next/image` |
 | `CardDetail` | A drawn card in its position; `compact` for list rows |
 

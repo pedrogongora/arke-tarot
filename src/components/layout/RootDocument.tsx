@@ -26,12 +26,6 @@ const themeScript = `
       }
       document.documentElement.setAttribute('data-theme', mode);
       document.documentElement.setAttribute('data-palette', palette);
-      if (palette === 'custom' && settings.customPaletteHex) {
-        var c = settings.customPaletteHex;
-        if (c.primary) document.documentElement.style.setProperty('--primary', c.primary);
-        if (c.surface) document.documentElement.style.setProperty('--surface', c.surface);
-        if (c.accent) document.documentElement.style.setProperty('--accent', c.accent);
-      }
     } else {
       document.documentElement.setAttribute('data-theme', 'dark');
       document.documentElement.setAttribute('data-palette', 'midnight');

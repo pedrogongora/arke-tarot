@@ -115,19 +115,6 @@
   --card-back:  #101830;
 }
 
-/* ══════════════════════════════════════════════════════════════════
-   CUSTOM PALETTE (values set via JS inline styles on :root)
-══════════════════════════════════════════════════════════════════ */
-:root[data-palette="custom"] {
-  --background: #0d0b1a;
-  --surface:    #1a1730;
-  --foreground: #e8e6f5;
-  --muted:      #8a87aa;
-  --border:     #2d2a48;
-  --card-back:  #1a1730;
-  /* --primary, --accent, --surface can be overridden via inline style */
-}
-
 /* ── Base styles ───────────────────────────────────────────────── */
 *,
 *::before,

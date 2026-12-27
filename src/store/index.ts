@@ -3,7 +3,13 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { useShallow } from 'zustand/react/shallow';
-import { createSettingsSlice, type SettingsSlice } from './settingsSlice';
+import {
+  applyThemeToDom,
+  createSettingsSlice,
+  migrateSettings,
+  SETTINGS_VERSION,
+  type SettingsSlice,
+} from './settingsSlice';
 import { createLogSlice, type LogSlice } from './logSlice';
 import { createReadingSlice, type ReadingSlice } from './readingSlice';
 import { normalizeLegacyReading } from '@/lib/storage/readingLog';
@@ -16,25 +22,11 @@ export const useSettingsStore = create<SettingsState>()(
     (set, get) => createSettingsSlice(set as Parameters<typeof createSettingsSlice>[0], get),
     {
       name: 'tarot-settings',
+      version: SETTINGS_VERSION,
+      migrate: (persisted) => migrateSettings(persisted) as SettingsState,
       onRehydrateStorage: () => (state) => {
         // Re-apply theme to DOM after rehydration from localStorage
-        if (state?.settings && typeof document !== 'undefined') {
-          const { themeMode, colorPalette, customPaletteHex } = state.settings;
-          const mode =
-            themeMode === 'system'
-              ? window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light'
-              : themeMode;
-          document.documentElement.setAttribute('data-theme', mode);
-          document.documentElement.setAttribute('data-palette', colorPalette);
-          if (colorPalette === 'custom' && customPaletteHex) {
-            const c = customPaletteHex;
-            if (c.primary) document.documentElement.style.setProperty('--primary', c.primary);
-            if (c.surface) document.documentElement.style.setProperty('--surface', c.surface);
-            if (c.accent) document.documentElement.style.setProperty('--accent', c.accent);
-          }
-        }
+        if (state?.settings) applyThemeToDom(state.settings.themeMode, state.settings.colorPalette);
       },
     }
   )
@@ -75,7 +67,6 @@ export const useSettingsActions = () =>
       updateSettings: s.updateSettings,
       setTheme: s.setTheme,
       setLocale: s.setLocale,
-      setAIProvider: s.setAIProvider,
     }))
   );
 
@@ -87,23 +78,5 @@ export const useLogActions = () =>
       deleteReading: s.deleteReading,
       updateReading: s.updateReading,
       getReading: s.getReading,
-    }))
-  );
-
-export const useActiveReading = () => useReadingStore((s) => s.activeReading);
-export const useReadingPhase = () => useReadingStore((s) => s.phase);
-export const useAIStatus = () => useReadingStore((s) => s.aiStatus);
-export const useReadingActions = () =>
-  useReadingStore(
-    useShallow((s) => ({
-      initReading: s.initReading,
-      addDrawnCard: s.addDrawnCard,
-      setNotes: s.setNotes,
-      setPhase: s.setPhase,
-      setAIStatus: s.setAIStatus,
-      appendAIStream: s.appendAIStream,
-      setAIError: s.setAIError,
-      finalizeAIInterpretation: s.finalizeAIInterpretation,
-      clearReading: s.clearReading,
     }))
   );

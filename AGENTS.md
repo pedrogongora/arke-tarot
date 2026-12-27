@@ -29,7 +29,7 @@ node scripts/generate-icons.mjs   # regenerate icons from public/icon.svg
 
 ## Hard constraints
 
-1. **Static export.** No POST route handlers, Server Actions, runtime middleware, cookies/headers or on-demand rendering. `src/middleware.ts` exists but has no effect.
+1. **Static export.** No POST route handlers, Server Actions, runtime middleware, cookies/headers or on-demand rendering.
 2. **Every dynamic route needs `generateStaticParams`** covering all locales. IDs known only at runtime go in the query string, as in `/log?id=<uuid>`, read with `useSearchParams` inside `<Suspense>`.
 3. **Base path is `/arke-tarot`.** `next/link`, `useRouter` and `usePathname` handle it. Raw asset URLs, including `next/image` `src`, do not: prefix them with `process.env.NEXT_PUBLIC_BASE_PATH ?? ''`. `window.location.pathname` includes the base path; do not parse it for locale.
 4. **Exported URLs end in a slash** (`trailingSlash: true`). Write links without one; `next/link` and the router add it. `usePathname()` returns it, so normalise before comparing.
@@ -60,7 +60,7 @@ node scripts/generate-icons.mjs   # regenerate icons from public/icon.svg
 - Data files store message keys, not text. Dynamic keys are cast: `t(card.nameKey as Parameters<typeof t>[0])`.
 - Internal links include the locale: `` `/${locale}/reading` ``.
 - Style with semantic tokens (`bg-surface`, `text-muted`, `border-border`), never raw palette colours, except red/green for danger/success. Merge classes with `cn()` and accept `className` on reusable components.
-- Reuse `Button`, `Modal` and `Spinner` from `components/ui/`.
+- Reuse `Button` and `Modal` from `components/ui/`.
 - Read stores with narrow selectors, or `useShallow` for action groups. In-progress readings are not persisted.
 - Icons are inline SVG using `currentColor`; there is no icon library.
 - Pan, zoom and drag state live in refs, not React state, because the canvas redraws every frame.
@@ -71,7 +71,7 @@ node scripts/generate-icons.mjs   # regenerate icons from public/icon.svg
 - **Add a page:** follow the templates in [docs/ui-patterns.md](docs/ui-patterns.md); add it to `OFFLINE_PAGES` in `next.config.ts`, and to `NAV_LINKS` in `Navbar.tsx` if needed. New spreads are picked up automatically.
 - **Add a locale or palette:** several files each. Checklists in [docs/i18n.md](docs/i18n.md) and [docs/theming.md](docs/theming.md).
 - **Change canvas drawing:** `useCanvasRenderer.ts` has two parallel drawing paths, the live loop and `renderSpreadSnapshot` (PNG copy). Update both.
-- **Change the AI prompt:** edit `src/lib/ai/buildCopyPrompt.ts` in both languages. `buildPrompt.ts` and `providers/` are unused; see [docs/ai-integration.md](docs/ai-integration.md).
+- **Change the AI prompt:** edit `src/lib/ai/buildCopyPrompt.ts` in both languages. See [docs/ai-integration.md](docs/ai-integration.md).
 
 ## Further reading
 

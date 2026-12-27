@@ -40,7 +40,6 @@ Versions are the ranges in `package.json`.
 | `zustand` | ^5.0.3 | State management |
 | `clsx`, `tailwind-merge` | ^2.1.1, ^2.6.0 | Combined in `cn()` |
 | `uuid` | ^11.0.5 | Reading IDs |
-| `@anthropic-ai/sdk` | ^0.105.0 | Imported only by unused provider code |
 | `tailwindcss`, `@tailwindcss/postcss` | ^4.0.0 | Styling (dev) |
 | `@ducanh2912/next-pwa` | ^10.2.9 | Service worker generation (dev) |
 | `sharp` | ^0.35.2 | `scripts/generate-icons.mjs` (dev) |
