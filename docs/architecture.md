@@ -39,7 +39,7 @@ src/
 │   ├── card/                   CardImage, CardDetail
 │   ├── reading/                ReadingPanel, ReadingNotes, ReadingActions, CopyPromptModal
 │   ├── log/                    ReadingCard, ReadingDetail
-│   └── ui/                     Button, Modal, LocaleSwitcher
+│   └── ui/                     Button, Modal, ToggleSwitch, LocaleSwitcher
 ├── data/                       cards.ts, spreads.ts, cardImages.ts
 ├── i18n/                       next-intl routing and message loading
 ├── lib/

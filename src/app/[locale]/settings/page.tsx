@@ -3,6 +3,7 @@
 import { useTranslations, useLocale } from 'next-intl';
 import { useSettings, useSettingsActions } from '@/store';
 import type { ThemeMode, ColorPalette, SupportedLocale } from '@/types';
+import { ToggleSwitch } from '@/components/ui/ToggleSwitch';
 import { useSwitchLocale } from '@/lib/hooks/useSwitchLocale';
 import { cn } from '@/lib/utils/cn';
 
@@ -143,27 +144,6 @@ export default function SettingsPage() {
 }
 
 // ── Sub-components ──────────────────────────────────────────────
-
-function ToggleSwitch({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <button
-      role="switch"
-      aria-checked={checked}
-      onClick={() => onChange(!checked)}
-      className={cn(
-        'relative w-10 h-6 rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
-        checked ? 'bg-primary' : 'bg-border'
-      )}
-    >
-      <span
-        className={cn(
-          'absolute top-1 left-0 w-4 h-4 bg-white rounded-full shadow transition-transform duration-200',
-          checked ? 'translate-x-5' : 'translate-x-1'
-        )}
-      />
-    </button>
-  );
-}
 
 const PALETTE_COLORS: Record<ColorPalette, [string, string, string]> = {
   midnight:  ['#9b8fe8', '#1a1730', '#c9a84c'],

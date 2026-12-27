@@ -49,10 +49,11 @@ Notes and actions stay fixed at the bottom of the panel. Selection links both si
 |---|---|
 | `Button` | `variant`: primary, secondary, ghost, danger. `size`: sm, md, lg |
 | `Modal` | Native `<dialog>` with `open`, `onClose`, `title`. Handles Escape and backdrop clicks |
+| `ToggleSwitch` | On/off setting; wrap it in a `<label>` |
 | `CardImage` | Card art with base path, sizing and reversal. Prefer it to raw `next/image` |
 | `CardDetail` | A drawn card in its position; `compact` for list rows |
 
-`CopyPromptModal` predates this pattern: it builds its own overlay as a bottom sheet on mobile. Use `Modal` for new dialogs. `ToggleSwitch` is defined separately in `settings/page.tsx` and `CopyPromptModal.tsx`; move it to `ui/` before using it a third time.
+`CopyPromptModal` predates this pattern: it builds its own overlay as a bottom sheet on mobile. Use `Modal` for new dialogs.
 
 ## Visual Style
 

@@ -15,10 +15,11 @@ interface Card {
   uprightKey: string;  // i18n key e.g. 'cards.ar00.upright'
   reversedKey: string; // i18n key e.g. 'cards.ar00.reversed'
   descriptionKey: string;
-  imagePath: string;   // '/cards/ar00.jpg'; prefix with NEXT_PUBLIC_BASE_PATH when used
   element?: 'fire' | 'water' | 'air' | 'earth' | 'spirit';
 }
 ```
+
+The image is found from the ID with `cardImageSrc()` in `src/data/cardImages.ts`, which includes the base path. Readings saved by older versions carry extra `imagePath` and `keywords` fields on their cards; ignore them.
 
 ## SpreadPosition
 

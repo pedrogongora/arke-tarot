@@ -1,6 +1,6 @@
-import { existsSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CARD_IMAGE_MAP } from '@/data/cardImages';
+import { cardImagePath } from '@/data/cardImages';
 import { CARDS } from '@/data/cards';
 import { SPREAD_DEFINITIONS } from '@/data/spreads';
 import en from '../messages/en.json';
@@ -43,7 +43,9 @@ describe('messages', () => {
 describe('cards', () => {
   it('has 78 unique cards, each with an image file', () => {
     expect(new Set(CARDS.map((c) => c.id)).size).toBe(78);
-    expect(CARDS.filter((c) => !existsSync(`public${CARD_IMAGE_MAP[c.id]}`))).toEqual([]);
+    // Compared by name because GitHub Pages is case-sensitive and Windows is not
+    const files = new Set(readdirSync('public/cards'));
+    expect(CARDS.filter((c) => !files.has(cardImagePath(c.id).replace('/cards/', '')))).toEqual([]);
   });
 });
 

@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 import type { SpreadDefinition, DrawnCard } from '@/types';
 import { spreadPositionToRect, calcCardHeight, CARD_ASPECT } from './cardGeometry';
-import { CARD_IMAGE_MAP } from '@/data/cardImages';
+import { cardImageSrc } from '@/data/cardImages';
 
 const DEAL_DURATION_MS = 700;
 const DEAL_STAGGER_MS = 150;
@@ -122,9 +122,7 @@ export async function renderSpreadSnapshot(
       rotation = r.rotation;
     }
 
-    const imgPath = CARD_IMAGE_MAP[drawnCard.card.id];
-    if (!imgPath) continue;
-    const imgSrc = (process.env.NEXT_PUBLIC_BASE_PATH ?? '') + imgPath;
+    const imgSrc = cardImageSrc(drawnCard.card.id);
 
     try {
       const img = await loadImage(imgSrc);
@@ -275,9 +273,7 @@ export function useCanvasRenderer({ canvasRef, spread, drawnCards, selectedCardI
           rotation = r.rotation;
         }
 
-        const imgPath = CARD_IMAGE_MAP[drawnCard.card.id];
-        if (!imgPath) continue;
-        const imgSrc = (process.env.NEXT_PUBLIC_BASE_PATH ?? '') + imgPath;
+        const imgSrc = cardImageSrc(drawnCard.card.id);
 
         // Orbit arc: card travels from canvas center to target along a curved path
         const srcX = W / 2;

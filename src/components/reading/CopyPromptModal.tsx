@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
+import { ToggleSwitch } from '@/components/ui/ToggleSwitch';
 import { buildCopyPrompt, type ResolvedCard } from '@/lib/ai/buildCopyPrompt';
 import { cn } from '@/lib/utils/cn';
 import type { DrawnCard, SpreadDefinition, SupportedLocale } from '@/types';
@@ -167,26 +168,5 @@ export function CopyPromptModal({ spread, drawnCards, notes, locale, onClose }: 
         </div>
       </div>
     </div>
-  );
-}
-
-function ToggleSwitch({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <button
-      role="switch"
-      aria-checked={checked}
-      onClick={() => onChange(!checked)}
-      className={cn(
-        'relative w-10 h-6 rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0',
-        checked ? 'bg-primary' : 'bg-border'
-      )}
-    >
-      <span
-        className={cn(
-          'absolute top-1 left-0 w-4 h-4 bg-white rounded-full shadow transition-transform duration-200',
-          checked ? 'translate-x-5' : 'translate-x-1'
-        )}
-      />
-    </button>
   );
 }
