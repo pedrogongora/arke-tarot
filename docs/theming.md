@@ -51,43 +51,13 @@ Four built-in palettes, each with light and dark variants:
 
 ## No-Flash on Load
 
-A small inline `<script>` in `src/components/layout/RootDocument.tsx` runs before React hydration. Simplified (the real script also falls back to dark/midnight):
-
-```html
-<script dangerouslySetInnerHTML={{ __html: `
-  (function() {
-    try {
-      var s = JSON.parse(localStorage.getItem('tarot-settings') || '{}');
-      var state = s.state || {};
-      var settings = state.settings || {};
-      var mode = settings.themeMode || 'dark';
-      var palette = settings.colorPalette || 'midnight';
-      if (mode === 'system') {
-        mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      }
-      document.documentElement.setAttribute('data-theme', mode);
-      document.documentElement.setAttribute('data-palette', palette);
-    } catch(e) {}
-  })();
-` }} />
-```
-
-This prevents any flash of the wrong theme on page load/reload.
+`RootDocument` renders `themeInitScript` from `src/lib/theme.ts` as an inline script. It runs before React loads, reads the saved settings and sets the two attributes. It cannot import anything, so it repeats `resolveTheme` and `applyTheme` from the same file; change them together.
 
 ## Changing Theme at Runtime
 
-The `ThemeToggle` component and settings page both call `setTheme(mode, palette?)` from `useSettingsActions()`. The slice's `applyThemeToDom` also updates `document.documentElement` directly:
+`ThemeToggle` and the settings page call `setTheme(mode, palette?)` from `useSettingsActions()`, which only updates the store. `ThemeSync`, mounted in `AppShell`, then sets the attributes on `<html>`. It also does so on mount, because changing language remounts `<html>`.
 
-```typescript
-document.documentElement.setAttribute('data-theme', resolvedMode);
-document.documentElement.setAttribute('data-palette', palette);
-```
-
-Changing language remounts `<html>` and resets its attributes; `ThemeSync` in `AppShell` reapplies the theme before paint.
-
-The same logic exists in three places that must stay in step: the inline script in `RootDocument.tsx`, `onRehydrateStorage` in `src/store/index.ts`, and `applyThemeToDom` in `src/store/settingsSlice.ts`.
-
-`system` mode is resolved when the theme is applied. It does not react to operating system changes while the page is open.
+`useResolvedTheme()` returns the theme on screen, `light` or `dark`. In `system` mode it follows the operating system while the page is open. Use it, not `themeMode`, when a component needs to know which theme is showing.
 
 ## Adding a Palette
 

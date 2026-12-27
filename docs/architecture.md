@@ -45,8 +45,9 @@ src/
 ├── lib/
 │   ├── ai/                     Copy-prompt builder
 │   ├── storage/                Legacy-reading normalisation
-│   ├── hooks/                  useSwitchLocale
+│   ├── hooks/                  useSwitchLocale, useResolvedTheme
 │   ├── metadata.ts             Metadata shared by the root layouts
+│   ├── theme.ts                Theme resolution and the no-flash script
 │   └── utils/                  cn(), shuffle/draw helpers
 ├── store/                      Slices and store hooks
 └── types/                      Shared types
@@ -68,7 +69,7 @@ src/
 
 | Store | localStorage key | Contents |
 |---|---|---|
-| `useSettingsStore` | `tarot-settings` (version 1) | `UserSettings`; also applies the theme to `<html>` |
+| `useSettingsStore` | `tarot-settings` (version 1) | `UserSettings` |
 | `useLogStore` | `tarot-log` (version 1) | Saved readings, newest first |
 | `useReadingStore` | not persisted | Active reading, spread, `isDirty` |
 

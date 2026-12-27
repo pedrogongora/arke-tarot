@@ -32,36 +32,20 @@ export function migrateSettings(persisted: unknown): { settings: UserSettings } 
   return { settings };
 }
 
-export function applyThemeToDom(mode: ThemeMode, palette: ColorPalette) {
-  if (typeof document === 'undefined') return;
-  const resolved =
-    mode === 'system'
-      ? window.matchMedia('(prefers-color-scheme: dark)').matches
-        ? 'dark'
-        : 'light'
-      : mode;
-  document.documentElement.setAttribute('data-theme', resolved);
-  document.documentElement.setAttribute('data-palette', palette);
-}
-
 export function createSettingsSlice(
-  set: (fn: (state: { settings: UserSettings }) => Partial<{ settings: UserSettings }>) => void,
-  get: () => { settings: UserSettings }
+  set: (fn: (state: { settings: UserSettings }) => Partial<{ settings: UserSettings }>) => void
 ): SettingsSlice {
   return {
     settings: DEFAULT_SETTINGS,
 
     updateSettings: (partial) => {
-      const next = { ...get().settings, ...partial };
-      set(() => ({ settings: next }));
-      applyThemeToDom(next.themeMode, next.colorPalette);
+      set((s) => ({ settings: { ...s.settings, ...partial } }));
     },
 
     setTheme: (mode, palette) => {
-      const current = get().settings;
-      const next = { ...current, themeMode: mode, colorPalette: palette ?? current.colorPalette };
-      set(() => ({ settings: next }));
-      applyThemeToDom(next.themeMode, next.colorPalette);
+      set((s) => ({
+        settings: { ...s.settings, themeMode: mode, colorPalette: palette ?? s.settings.colorPalette },
+      }));
     },
 
     setLocale: (locale) => {

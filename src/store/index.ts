@@ -4,7 +4,6 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { useShallow } from 'zustand/react/shallow';
 import {
-  applyThemeToDom,
   createSettingsSlice,
   migrateSettings,
   SETTINGS_VERSION,
@@ -19,15 +18,11 @@ type SettingsState = SettingsSlice;
 
 export const useSettingsStore = create<SettingsState>()(
   persist(
-    (set, get) => createSettingsSlice(set as Parameters<typeof createSettingsSlice>[0], get),
+    (set) => createSettingsSlice(set as Parameters<typeof createSettingsSlice>[0]),
     {
       name: 'tarot-settings',
       version: SETTINGS_VERSION,
       migrate: (persisted) => migrateSettings(persisted) as SettingsState,
-      onRehydrateStorage: () => (state) => {
-        // Re-apply theme to DOM after rehydration from localStorage
-        if (state?.settings) applyThemeToDom(state.settings.themeMode, state.settings.colorPalette);
-      },
     }
   )
 );

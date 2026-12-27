@@ -9,7 +9,6 @@ Found in the code review of 2026-12-27. Remove entries as they are fixed.
 ## Technical Debt
 
 11. Tests cover pure logic and data only; there are no component or browser tests. CI does not run the tests or linter.
-13. Duplication: canvas drawing (live and snapshot) and theme application (three places).
+13. Duplication: canvas drawing (live and snapshot).
 14. Canvas colours are hard-coded to the Midnight purple and ignore the selected palette.
-15. The `system` theme does not follow operating system changes until the page reloads.
 16. `Modal` uses `animate-in` classes, but no animation plugin is installed, so they do nothing.

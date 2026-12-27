@@ -1,5 +1,6 @@
 import { Cinzel, Cinzel_Decorative } from 'next/font/google';
 import type { SupportedLocale } from '@/types';
+import { themeInitScript } from '@/lib/theme';
 import { cn } from '@/lib/utils/cn';
 import '@/app/globals.css';
 
@@ -10,32 +11,6 @@ const cinzelDecorative = Cinzel_Decorative({
   subsets: ['latin'],
   variable: '--font-cinzel-decorative',
 });
-
-// Inline script runs before React hydration to prevent theme flash.
-const themeScript = `
-(function() {
-  try {
-    var stored = localStorage.getItem('tarot-settings');
-    if (stored) {
-      var parsed = JSON.parse(stored);
-      var settings = (parsed.state && parsed.state.settings) ? parsed.state.settings : {};
-      var mode = settings.themeMode || 'dark';
-      var palette = settings.colorPalette || 'midnight';
-      if (mode === 'system') {
-        mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      }
-      document.documentElement.setAttribute('data-theme', mode);
-      document.documentElement.setAttribute('data-palette', palette);
-    } else {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      document.documentElement.setAttribute('data-palette', 'midnight');
-    }
-  } catch(e) {
-    document.documentElement.setAttribute('data-theme', 'dark');
-    document.documentElement.setAttribute('data-palette', 'midnight');
-  }
-})();
-`;
 
 interface RootDocumentProps {
   lang: SupportedLocale;
@@ -53,7 +28,7 @@ export function RootDocument({ lang, children }: RootDocumentProps) {
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <meta name="theme-color" content="#0d0b1a" />
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
