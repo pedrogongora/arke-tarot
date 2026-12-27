@@ -1,3 +1,4 @@
+import { v4 as uuid } from 'uuid';
 import type { Reading, DrawnCard, SpreadDefinition, AIStatus, ReadingPhase, AIProviderName } from '@/types';
 
 export interface ReadingSlice {
@@ -36,7 +37,6 @@ export function createReadingSlice(
     isDirty: true,
 
     initReading: (spread) => {
-      const { v4: uuid } = require('uuid') as typeof import('uuid');
       set(() => ({
         activeSpread: spread,
         activeReading: {

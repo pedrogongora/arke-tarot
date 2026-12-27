@@ -46,4 +46,4 @@ Versions are the ranges in `package.json`.
 | `sharp` | ^0.35.2 | `scripts/generate-icons.mjs` (dev) |
 | `typescript` | ^5.7.3 | Type checking (dev) |
 
-There is no test runner, linter or formatter. CI uses Node 22.
+Unit tests in `tests/` run with Vitest, through `scripts/test.mjs`. ESLint uses the Next.js rules (`eslint.config.mjs`). There is no formatter. CI uses Node 22.

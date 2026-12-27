@@ -14,11 +14,14 @@ Stack: Next.js 15 App Router, React 19, TypeScript (strict), Tailwind CSS v4, Zu
 npm install
 npm run dev         # http://localhost:3000/arke-tarot  (the bare / is a 404)
 npm run type-check  # tsc --noEmit
+npm run lint        # ESLint (Next.js rules)
+npm test            # Vitest
 npm run build       # static export to out/
 node scripts/generate-icons.mjs   # regenerate icons from public/icon.svg
 ```
 
-- There are no tests and no linter. Before finishing a change, run `type-check` and `build`, then check UI changes in the browser in both locales.
+- Before finishing a change, run `type-check`, `lint`, `test` and `build`, then check UI changes in the browser in both locales.
+- Tests live in `tests/` and cover pure logic and data only; there are no component tests. `npm test -- watch` starts watch mode.
 - `npm start` fails: `next start` does not support `output: 'export'`.
 - Do not run `build` while `dev` is running; both write to `.next/`.
 - Pushing to `main` deploys to production. Day-to-day work happens on `develop`.
@@ -51,7 +54,7 @@ node scripts/generate-icons.mjs   # regenerate icons from public/icon.svg
 - Import through `@/`, not long relative paths. Named exports for components; default exports only where Next.js requires them.
 - Pages are Server Components by default: `await params`, call `setRequestLocale(locale)`, then `getTranslations`. Add `'use client'` only for state, effects, stores or browser APIs.
 - Interactive dynamic routes use a server `page.tsx` that passes the ID to a colocated `*View.tsx` client component.
-- All visible text, including `title` and `aria-label`, goes in **both** message files. Keys must stay identical; missing keys are not caught by TypeScript.
+- All visible text, including `title` and `aria-label`, goes in **both** message files. Keys must stay identical; `npm test` checks this, TypeScript does not.
 - Data files store message keys, not text. Dynamic keys are cast: `t(card.nameKey as Parameters<typeof t>[0])`.
 - Internal links include the locale: `` `/${locale}/reading` ``.
 - Style with semantic tokens (`bg-surface`, `text-muted`, `border-border`), never raw palette colours, except red/green for danger/success. Merge classes with `cn()` and accept `className` on reusable components.

@@ -40,6 +40,8 @@ Open [http://localhost:3000/arke-tarot](http://localhost:3000/arke-tarot) in you
 
 ```bash
 npm run type-check  # TypeScript check
+npm run lint        # ESLint
+npm test            # unit tests (Vitest)
 npm run build       # static production build, written to out/
 ```
 

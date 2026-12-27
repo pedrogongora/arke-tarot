@@ -20,7 +20,7 @@ Found in the code review of 2026-12-27. Remove entries as they are fixed.
 
 ## Technical Debt
 
-11. No automated tests or linting. `deck.ts`, `cardGeometry.ts`, `buildCopyPrompt.ts` and `normalizeLegacyReading` are pure and good first targets, as is a check that message keys match.
+11. Tests cover pure logic and data only; there are no component or browser tests. CI does not run the tests or linter.
 12. Unused code: AI providers and `@anthropic-ai/sdk`, `middleware.ts`, the `custom` palette, `previewLayout`, `getAllReadings`/`getReadingById`, `removeDrawnCard`, and several message keys.
 13. Duplication: canvas drawing (live and snapshot), theme application (three places), `ToggleSwitch` (two), AI types (two), and image paths (`cards.ts` and `cardImages.ts`).
 14. Canvas colours are hard-coded to the Midnight purple and ignore the selected palette.
