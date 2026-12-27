@@ -100,7 +100,10 @@ Viewport and drag state are refs, so changing them never re-renders React; the l
 
 ## PWA
 
-`@ducanh2912/next-pwa` generates `public/sw.js` during production builds only (git-ignored). Compiled assets, card images and icons are precached. Pages use network-first caching, so a page is available offline only after it has been visited online, for up to 24 hours.
+`@ducanh2912/next-pwa` generates `public/sw.js` during production builds only (git-ignored). On first visit it downloads compiled assets, card images, icons and the main pages in both languages.
+
+- **Main pages** (`OFFLINE_PAGES` in `next.config.ts`): always fetched from the network, falling back to the precached copy when offline. `npm run check-export` fails if a page is missing from the list.
+- **Individual card pages:** left out because of their size. They work offline for 30 days after a visit, but can lose their styling if a deployment has since changed the CSS.
 
 ## Deployment
 

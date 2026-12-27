@@ -17,10 +17,11 @@ npm run type-check  # tsc --noEmit
 npm run lint        # ESLint (Next.js rules)
 npm test            # Vitest
 npm run build       # static export to out/
+npm run check-export  # after build: every page is available offline
 node scripts/generate-icons.mjs   # regenerate icons from public/icon.svg
 ```
 
-- Before finishing a change, run `type-check`, `lint`, `test` and `build`, then check UI changes in the browser in both locales.
+- Before finishing a change, run `type-check`, `lint`, `test`, `build` and `check-export`, then check UI changes in the browser in both locales.
 - Tests live in `tests/` and cover pure logic and data only; there are no component tests. `npm test -- watch` starts watch mode.
 - `npm start` fails: `next start` does not support `output: 'export'`.
 - Do not run `build` while `dev` is running; both write to `.next/`.
@@ -67,7 +68,7 @@ node scripts/generate-icons.mjs   # regenerate icons from public/icon.svg
 ## Common tasks
 
 - **Add a spread:** entry in `src/data/spreads.ts` plus messages in both locales. See [docs/spreads.md](docs/spreads.md).
-- **Add a page:** follow the templates in [docs/ui-patterns.md](docs/ui-patterns.md); add it to `NAV_LINKS` in `Navbar.tsx` if needed.
+- **Add a page:** follow the templates in [docs/ui-patterns.md](docs/ui-patterns.md); add it to `OFFLINE_PAGES` in `next.config.ts`, and to `NAV_LINKS` in `Navbar.tsx` if needed. New spreads are picked up automatically.
 - **Add a locale or palette:** several files each. Checklists in [docs/i18n.md](docs/i18n.md) and [docs/theming.md](docs/theming.md).
 - **Change canvas drawing:** `useCanvasRenderer.ts` has two parallel drawing paths, the live loop and `renderSpreadSnapshot` (PNG copy). Update both.
 - **Change the AI prompt:** edit `src/lib/ai/buildCopyPrompt.ts` in both languages. `buildPrompt.ts` and `providers/` are unused; see [docs/ai-integration.md](docs/ai-integration.md).

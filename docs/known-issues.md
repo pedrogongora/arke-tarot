@@ -4,7 +4,6 @@ Found in the code review of 2026-12-27. Remove entries as they are fixed.
 
 ## Bugs
 
-5. **Some service worker cache rules never match.** The `/_next/...` patterns in `next.config.ts` are anchored with `^\/`, but Workbox tests regular expressions against the full URL. Precaching covers most of these files. Offline use is limited to recently visited pages, while the Help page says everything works offline.
 
 ## Text and Accessibility
 
