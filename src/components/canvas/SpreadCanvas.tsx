@@ -6,6 +6,7 @@ import type { SpreadDefinition, DrawnCard } from '@/types';
 import { useCanvasRenderer, renderSpreadSnapshot } from './useCanvasRenderer';
 import { useCanvasInteraction } from './useCanvasInteraction';
 import { cn } from '@/lib/utils/cn';
+import { getCanvasColors } from './canvasColors';
 import type { DragState } from './drawSpread';
 import type { Viewport } from './useCanvasRenderer';
 import { calcCardHeight, spreadPositionToRect, CARD_ASPECT } from './cardGeometry';
@@ -126,7 +127,6 @@ export function SpreadCanvas({ spread, drawnCards, onCardSelect, onCardDrop, pos
     const canvas = canvasRef.current;
     if (!canvas) return;
     try {
-      const bgColor = getComputedStyle(document.documentElement).getPropertyValue('--background').trim() || '#0d0b1a';
       const rect = canvas.getBoundingClientRect();
       const SCALE = 8;
       const MIN_W = 3200;
@@ -137,7 +137,7 @@ export function SpreadCanvas({ spread, drawnCards, onCardSelect, onCardDrop, pos
       flat.width = W;
       flat.height = H;
       const fctx = flat.getContext('2d')!;
-      fctx.fillStyle = bgColor;
+      fctx.fillStyle = getCanvasColors().background;
       fctx.fillRect(0, 0, W, H);
       fctx.drawImage(spreadCanvas, 0, 0);
       const blob = await new Promise<Blob | null>((res) => flat.toBlob(res, 'image/png'));

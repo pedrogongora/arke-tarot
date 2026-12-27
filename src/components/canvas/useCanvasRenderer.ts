@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 import type { SpreadDefinition, DrawnCard } from '@/types';
+import { getCanvasColors } from './canvasColors';
 import { loadCardImage } from './cardImageCache';
 import { drawSpread, type DragState } from './drawSpread';
 
@@ -39,7 +40,7 @@ export async function renderSpreadSnapshot(
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
-  drawSpread(canvas.getContext('2d')!, { spread, drawnCards, positionLabels, width, height });
+  drawSpread(canvas.getContext('2d')!, { spread, drawnCards, positionLabels, width, height, colors: getCanvasColors() });
   return canvas;
 }
 
@@ -95,6 +96,7 @@ export function useCanvasRenderer({ canvasRef, spread, drawnCards, selectedCardI
         positionLabels,
         width,
         height,
+        colors: getCanvasColors(),
         selectedCardId,
         drag: dragRef?.current,
         progressOf: (id) => Math.min(Math.max((t - (startTimes.get(id) ?? 0)) / DEAL_DURATION_MS, 0), 1),

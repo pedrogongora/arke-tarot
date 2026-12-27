@@ -2,7 +2,7 @@
 
 ## Overview
 
-Themes are driven entirely by CSS custom properties. Switching theme or palette requires only changing two HTML attributes (`data-theme`, `data-palette`) on `<html>`. Components need no changes. The exception is the canvas, whose colours are hard-coded in `useCanvasRenderer.ts`.
+Themes are driven entirely by CSS custom properties. Switching theme or palette requires only changing two HTML attributes (`data-theme`, `data-palette`) on `<html>`. Components need no changes. The canvas cannot use CSS classes, so it reads the same tokens through `getCanvasColors()`.
 
 ## CSS Custom Properties
 

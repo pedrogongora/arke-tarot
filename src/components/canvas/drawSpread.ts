@@ -1,5 +1,6 @@
 import type { DrawnCard, SpreadDefinition } from '@/types';
 import { calcCardHeight, CARD_ASPECT, spreadPositionToRect } from './cardGeometry';
+import type { CanvasColors } from './canvasColors';
 import { getCardImage } from './cardImageCache';
 
 const ORBIT_STRENGTH = 0.35;
@@ -17,6 +18,7 @@ export interface SpreadScene {
   positionLabels?: Record<string, string>;
   width: number;
   height: number;
+  colors: CanvasColors;
   selectedCardId?: string | null;
   drag?: DragState | null;
   /** Deal animation progress for a card, 0–1. Without it, every card is in its final place. */
@@ -47,7 +49,7 @@ export function drawSpread(ctx: CanvasRenderingContext2D, scene: SpreadScene) {
 }
 
 function drawPlaceholders(ctx: CanvasRenderingContext2D, scene: SpreadScene, cardH: number) {
-  const { spread, drawnCards, positionLabels, width, height } = scene;
+  const { spread, drawnCards, positionLabels, width, height, colors } = scene;
   const cardW = cardH * CARD_ASPECT;
   const filledPositionIds = new Set(drawnCards.map((dc) => dc.position.id));
 
@@ -58,7 +60,8 @@ function drawPlaceholders(ctx: CanvasRenderingContext2D, scene: SpreadScene, car
     ctx.save();
     ctx.translate(r.x, r.y);
     ctx.rotate((r.rotation * Math.PI) / 180);
-    ctx.strokeStyle = isEmpty ? 'rgba(155, 143, 232, 0.4)' : 'rgba(155, 143, 232, 0.15)';
+    ctx.strokeStyle = colors.primary;
+    ctx.globalAlpha = isEmpty ? 0.4 : 0.15;
     ctx.lineWidth = 1.5;
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
@@ -69,7 +72,8 @@ function drawPlaceholders(ctx: CanvasRenderingContext2D, scene: SpreadScene, car
     const label = positionLabels?.[pos.id];
     if (isEmpty && label) {
       ctx.font = `bold ${Math.round(cardH * 0.09)}px system-ui, sans-serif`;
-      ctx.fillStyle = 'rgba(155, 143, 232, 0.75)';
+      ctx.fillStyle = colors.primary;
+      ctx.globalAlpha = 0.75;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(label, 0, 0, cardW * 0.85);
@@ -88,7 +92,7 @@ function placeCard({ spread, width, height, drag }: SpreadScene, drawnCard: Draw
 }
 
 function drawCard(ctx: CanvasRenderingContext2D, scene: SpreadScene, drawnCard: DrawnCard, cardH: number) {
-  const { spread, positionLabels, width, selectedCardId, progressOf } = scene;
+  const { spread, positionLabels, width, colors, selectedCardId, progressOf } = scene;
   const cardId = drawnCard.card.id;
   const img = getCardImage(cardId);
   if (img === undefined) return;
@@ -113,13 +117,13 @@ function drawCard(ctx: CanvasRenderingContext2D, scene: SpreadScene, drawnCard: 
   ctx.globalAlpha = clamp(progress / (TRAVEL_END * 0.5), 0, 1);
   ctx.scale(scale, scale);
   if (cardId === selectedCardId) {
-    ctx.shadowColor = 'rgba(155, 143, 232, 0.8)';
+    ctx.shadowColor = colors.primary;
     ctx.shadowBlur = 16;
   }
   if (img) {
     ctx.drawImage(img, -cardW / 2, -cardH / 2, cardW, cardH);
   } else {
-    ctx.fillStyle = '#1a1730';
+    ctx.fillStyle = colors.surface;
     ctx.fillRect(-cardW / 2, -cardH / 2, cardW, cardH);
   }
   ctx.restore();
@@ -130,7 +134,8 @@ function drawCard(ctx: CanvasRenderingContext2D, scene: SpreadScene, drawnCard: 
     const isLandscape = Math.abs(rotation % 180) > 45;
     ctx.save();
     ctx.font = `bold ${Math.round(cardH * 0.075)}px system-ui, sans-serif`;
-    ctx.fillStyle = `rgba(155, 143, 232, ${0.85 * progress})`;
+    ctx.fillStyle = colors.primary;
+    ctx.globalAlpha = 0.85 * progress;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.fillText(label, x, y + (isLandscape ? cardW : cardH) / 2 + 5, (isLandscape ? cardH : cardW) * 1.2);
