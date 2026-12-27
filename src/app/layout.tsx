@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import './globals.css';
 
+// Next.js does not add the base path to metadata icon URLs
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+
 export const metadata: Metadata = {
   title: 'Arké Tarot',
   description: 'Draw cards. Listen to what arises.',
@@ -12,10 +15,10 @@ export const metadata: Metadata = {
   },
   formatDetection: { telephone: false },
   icons: {
-    apple: '/apple-touch-icon.png',
+    apple: `${basePath}/apple-touch-icon.png`,
     icon: [
-      { url: '/icon.svg', type: 'image/svg+xml' },
-      { url: '/favicon.png', sizes: '32x32', type: 'image/png' },
+      { url: `${basePath}/icon.svg`, type: 'image/svg+xml' },
+      { url: `${basePath}/favicon.png`, sizes: '32x32', type: 'image/png' },
     ],
   },
 };

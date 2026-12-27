@@ -4,7 +4,6 @@ Found in the code review of 2026-12-27. Remove entries as they are fixed.
 
 ## Bugs
 
-3. **Favicon and Apple touch icon are 404s in production.** `metadata.icons` in `src/app/layout.tsx` omits the base path.
 4. **URLs with a trailing slash are 404s, and the custom 404 redirect is never published.** Next.js writes its own `out/404.html` over `public/404.html`. The custom file also redirects to `/arke-tarot/en/`, itself a 404, so restoring it unchanged would cause a redirect loop.
 5. **Some service worker cache rules never match.** The `/_next/...` patterns in `next.config.ts` are anchored with `^\/`, but Workbox tests regular expressions against the full URL. Precaching covers most of these files. Offline use is limited to recently visited pages, while the Help page says everything works offline.
 
