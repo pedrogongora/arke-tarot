@@ -16,7 +16,6 @@ interface Card {
   reversedKey: string; // i18n key e.g. 'cards.ar00.reversed'
   descriptionKey: string;
   imagePath: string;   // '/cards/ar00.jpg'; prefix with NEXT_PUBLIC_BASE_PATH when used
-  keywords: string[];  // English-only, shown on the card page
   element?: 'fire' | 'water' | 'air' | 'earth' | 'spirit';
 }
 ```

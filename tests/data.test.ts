@@ -29,7 +29,7 @@ describe('messages', () => {
 
   it('defines every key used by cards and spreads', () => {
     const used = [
-      ...CARDS.flatMap((c) => [c.nameKey, c.uprightKey, c.reversedKey, c.descriptionKey]),
+      ...CARDS.flatMap((c) => [c.nameKey, c.uprightKey, c.reversedKey, c.descriptionKey, `cards.${c.id}.keywords`]),
       ...SPREAD_DEFINITIONS.flatMap((s) => [
         s.nameKey,
         s.descriptionKey,

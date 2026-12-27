@@ -10,7 +10,6 @@ export interface Card {
   reversedKey: string;
   descriptionKey: string;
   imagePath: string;
-  keywords: string[];
   element?: Element;
 }
 
