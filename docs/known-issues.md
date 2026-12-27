@@ -4,10 +4,7 @@ Found in the code review of 2026-12-27. Remove entries as they are fixed.
 
 ## Bugs
 
-
-## Text and Accessibility
-
-9. **In-app text is out of date:** About lists a Five-Card spread that does not exist. Help mentions a shuffle step and a "Copy Interpretation Prompt" button; there is no shuffle step and the button reads "AI Prompt".
+1. **The `/` redirect ignores the saved language.** `src/app/(root)/page.tsx` uses the browser's language even if another was chosen in the app, so the installed app, which starts at `/`, can open in the wrong one. `settings.locale` cannot simply be trusted: it is saved as `en` whenever any setting changes, whether or not a language was chosen.
 
 ## Technical Debt
 
