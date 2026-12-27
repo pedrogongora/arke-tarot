@@ -8,7 +8,9 @@
     "about": "Acerca de",
     "help": "Ayuda",
     "menuOpen": "Abrir menú",
-    "menuClose": "Cerrar menú"
+    "menuClose": "Cerrar menú",
+    "lightMode": "Cambiar a modo claro",
+    "darkMode": "Cambiar a modo oscuro"
   },
   "home": {
     "title": "Arké Tarot",
@@ -221,7 +223,8 @@
         "confirm": "Sacar Carta",
         "cancel": "Cancelar"
       }
-    }
+    },
+    "selectSpreadHint": "Elige una tirada para comenzar tu lectura."
   },
   "log": {
     "title": "Registro de Lecturas",
@@ -236,7 +239,8 @@
     "deleteReading": "Eliminar Lectura",
     "confirmDelete": "¿Estás seguro de que deseas eliminar esta lectura? Esta acción no se puede deshacer.",
     "delete": "Eliminar",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "notFound": "Lectura no encontrada."
   },
   "card": {
     "upright": "Al Derecho",
@@ -456,5 +460,14 @@
     "title": "Página no encontrada",
     "text": "Esta página no existe o ha cambiado de lugar.",
     "home": "Ir a la página de inicio"
+  },
+  "canvas": {
+    "label": "Tirada de tarot",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "fit": "Ajustar a la tirada",
+    "copyPng": "Copiar como PNG",
+    "copied": "¡Copiado!",
+    "copyFailed": "No se pudo copiar"
   }
 }

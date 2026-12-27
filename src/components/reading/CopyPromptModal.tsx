@@ -119,7 +119,7 @@ export function CopyPromptModal({ spread, drawnCards, notes, locale, onClose }: 
           <button
             onClick={onClose}
             className="text-muted hover:text-foreground transition-colors ml-4 mt-0.5 shrink-0"
-            aria-label="Close"
+            aria-label={tAll('common.close')}
           >
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <line x1="2" y1="2" x2="16" y2="16" />

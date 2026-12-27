@@ -30,7 +30,7 @@ export function LogDetailView({ readingId }: LogDetailViewProps) {
   if (!reading) {
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 text-center">
-        <p className="text-muted mb-4">Reading not found.</p>
+        <p className="text-muted mb-4">{tLog('notFound')}</p>
         <Link href={`/${locale}/log`}>
           <Button variant="secondary" size="sm">{t('back')}</Button>
         </Link>

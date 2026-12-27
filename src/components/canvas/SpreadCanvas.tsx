@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import type { SpreadDefinition, DrawnCard } from '@/types';
 import { useCanvasRenderer, renderSpreadSnapshot } from './useCanvasRenderer';
 import { useCanvasInteraction } from './useCanvasInteraction';
@@ -27,6 +28,7 @@ function CopyIcon() {
 }
 
 export function SpreadCanvas({ spread, drawnCards, onCardSelect, onCardDrop, positionLabels, className }: SpreadCanvasProps) {
+  const t = useTranslations('canvas');
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dragRef = useRef<DragState | null>(null);
   const viewportRef = useRef<Viewport>({ zoom: 1, panX: 0, panY: 0 });
@@ -148,25 +150,29 @@ export function SpreadCanvas({ spread, drawnCards, onCardSelect, onCardDrop, pos
     }
   }
 
+  const copyLabel = t(copyState === 'copied' ? 'copied' : copyState === 'error' ? 'copyFailed' : 'copyPng');
+
   return (
     <div className={cn('relative w-full h-full', className)}>
       <canvas
         ref={canvasRef}
         className="w-full h-full cursor-grab active:cursor-grabbing"
-        aria-label="Tarot spread canvas"
+        role="img"
+        aria-label={t('label')}
       />
 
       {/* Zoom + copy controls */}
       <div className="absolute bottom-3 right-3 flex items-center gap-0.5 bg-surface/75 border border-border/60 rounded-full px-1.5 py-1.5 backdrop-blur-md shadow-sm">
         {[
-          { label: '+', title: 'Zoom in', onClick: () => adjustZoom(1.25) },
-          { label: '−', title: 'Zoom out', onClick: () => adjustZoom(0.8) },
-          { label: '↺', title: 'Fit to spread', onClick: resetViewport },
+          { label: '+', title: t('zoomIn'), onClick: () => adjustZoom(1.25) },
+          { label: '−', title: t('zoomOut'), onClick: () => adjustZoom(0.8) },
+          { label: '↺', title: t('fit'), onClick: resetViewport },
         ].map(({ label, title, onClick }) => (
           <button
             key={label}
             onClick={onClick}
             title={title}
+            aria-label={title}
             className="w-7 h-7 flex items-center justify-center rounded-full text-sm font-medium text-muted hover:text-foreground hover:bg-primary/15 transition-colors"
           >
             {label}
@@ -175,7 +181,8 @@ export function SpreadCanvas({ spread, drawnCards, onCardSelect, onCardDrop, pos
         <span className="w-px h-4 bg-border/60 mx-0.5" />
         <button
           onClick={copyAsPng}
-          title={copyState === 'copied' ? 'Copied!' : copyState === 'error' ? 'Failed' : 'Copy as PNG'}
+          title={copyLabel}
+          aria-label={copyLabel}
           className={cn(
             'w-7 h-7 flex items-center justify-center rounded-full text-sm transition-colors',
             copyState === 'copied' && 'text-green-400',

@@ -8,7 +8,9 @@
     "about": "About",
     "help": "Help",
     "menuOpen": "Open menu",
-    "menuClose": "Close menu"
+    "menuClose": "Close menu",
+    "lightMode": "Switch to light mode",
+    "darkMode": "Switch to dark mode"
   },
   "home": {
     "title": "Arké Tarot",
@@ -221,7 +223,8 @@
         "confirm": "Draw Card",
         "cancel": "Cancel"
       }
-    }
+    },
+    "selectSpreadHint": "Choose a spread to begin your reading."
   },
   "log": {
     "title": "Reading Log",
@@ -236,7 +239,8 @@
     "deleteReading": "Delete Reading",
     "confirmDelete": "Are you sure you want to delete this reading? This cannot be undone.",
     "delete": "Delete",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "notFound": "Reading not found."
   },
   "card": {
     "upright": "Upright",
@@ -566,5 +570,14 @@
     "title": "Page not found",
     "text": "This page does not exist or has moved.",
     "home": "Go to the home page"
+  },
+  "canvas": {
+    "label": "Tarot spread",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit to spread",
+    "copyPng": "Copy as PNG",
+    "copied": "Copied!",
+    "copyFailed": "Copy failed"
   }
 }

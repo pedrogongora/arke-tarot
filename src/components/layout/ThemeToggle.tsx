@@ -1,9 +1,11 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useSettings, useSettingsActions } from '@/store';
 import { cn } from '@/lib/utils/cn';
 
 export function ThemeToggle({ className }: { className?: string }) {
+  const t = useTranslations('nav');
   const { themeMode } = useSettings();
   const { setTheme } = useSettingsActions();
 
@@ -21,7 +23,7 @@ export function ThemeToggle({ className }: { className?: string }) {
   return (
     <button
       onClick={toggle}
-      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      aria-label={t(isDark ? 'lightMode' : 'darkMode')}
       className={cn(
         'p-2 rounded-lg text-muted hover:text-foreground hover:bg-surface transition-colors',
         className

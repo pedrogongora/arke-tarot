@@ -21,7 +21,7 @@ export function ReadingDetail({ reading }: ReadingDetailProps) {
 
   const [showCopyPrompt, setShowCopyPrompt] = useState(false);
 
-  const date = new Date(reading.createdAt).toLocaleDateString(undefined, {
+  const date = new Date(reading.createdAt).toLocaleDateString(locale, {
     year: 'numeric', month: 'long', day: 'numeric',
   });
 
