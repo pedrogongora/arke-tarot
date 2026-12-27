@@ -44,7 +44,7 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
         if (e.target === dialogRef.current) onClose();
       }}
       className={cn(
-        'w-full max-w-md p-0 rounded-xl shadow-2xl',
+        'm-auto w-full max-w-md p-0 rounded-xl shadow-2xl', // m-auto: Tailwind resets the margin that centres dialogs
         'bg-surface text-foreground border border-border',
         'backdrop:bg-black/60 backdrop:backdrop-blur-sm',
         'open:modal-enter',
