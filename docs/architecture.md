@@ -111,4 +111,4 @@ Viewport and drag state are refs, so changing them never re-renders React; the l
 
 ## Deployment
 
-A push to `main` runs [deploy.yml](../.github/workflows/deploy.yml): `npm ci`, `npm run build`, then publish `out/`. The base path `/arke-tarot` is set in `next.config.ts` and also written out in `src/app/manifest.ts`. `trailingSlash: true` exports `en/index.html`, so `/en/` is served directly and GitHub Pages redirects `/en` to it. `src/app/global-not-found.tsx` is exported as `404.html`.
+A push to `main` runs [deploy.yml](../.github/workflows/deploy.yml): `npm ci`, lint, tests, `npm run build`, type-check, `check-export`, then publish `out/`. Any failure stops the deployment. The base path `/arke-tarot` is set in `next.config.ts` and also written out in `src/app/manifest.ts`. `trailingSlash: true` exports `en/index.html`, so `/en/` is served directly and GitHub Pages redirects `/en` to it. `src/app/global-not-found.tsx` is exported as `404.html`.

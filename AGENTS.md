@@ -25,7 +25,7 @@ node scripts/generate-icons.mjs   # regenerate icons from public/icon.svg
 - Tests live in `tests/` and cover pure logic and data only; there are no component tests. `npm test -- watch` starts watch mode.
 - `npm start` fails: `next start` does not support `output: 'export'`.
 - Do not run `build` while `dev` is running; both write to `.next/`.
-- Pushing to `main` deploys to production. Day-to-day work happens on `develop`.
+- Pushing to `main` deploys to production, after CI runs the same checks. Day-to-day work happens on `develop`.
 
 ## Hard constraints
 
