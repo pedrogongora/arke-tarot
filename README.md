@@ -7,12 +7,13 @@ Arké Tarot is a free, privacy-first tool for tarot readings. Draw cards from a 
 ## Features
 
 - 78-card deck with upright and reversed meanings
-- Multiple spreads: Celtic Cross, Three-Card, Five-Card, Horseshoe, and Free Reading
+- Multiple spreads: One Card, Two Card, Three Card (two variants), Celtic Cross, Horseshoe, Zodiac, Yearly Calendar, and Free Reading
 - Export your spread as an image (PNG)
 - Generate an AI prompt for any assistant (Claude, ChatGPT, DeepSeek, Gemini, and more)
 - Reading log stored locally in your browser
 - Multiple color themes
 - English and Spanish interface
+- Installable as an app (PWA)
 
 ## Privacy
 
@@ -20,12 +21,13 @@ All your data — readings, notes, and settings — is stored locally in your br
 
 ## Tech Stack
 
-- [Next.js 15](https://nextjs.org/) (App Router)
+- [Next.js 15](https://nextjs.org/) (App Router, static export)
 - [React 19](https://react.dev/)
 - [TypeScript](https://www.typescriptlang.org/)
 - [Tailwind CSS v4](https://tailwindcss.com/)
 - [Zustand](https://zustand-demo.pmnd.rs/) — state management with localStorage persistence
 - [next-intl](https://next-intl-docs.vercel.app/) — i18n (EN / ES)
+- HTML Canvas for the interactive spread
 
 ## Getting Started
 
@@ -34,13 +36,28 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:3000/arke-tarot](http://localhost:3000/arke-tarot) in your browser.
 
 ```bash
-npm run build    # production build
-npm run start    # serve production build
 npm run type-check  # TypeScript check
+npm run build       # static production build, written to out/
 ```
+
+`npm run start` does not work with a static export. The build in `out/` must be served under the `/arke-tarot` path.
+
+## Documentation
+
+- [Architecture](docs/architecture.md)
+- [Tech stack](docs/tech-stack.md)
+- [Data models](docs/data-models.md)
+- [UI patterns](docs/ui-patterns.md)
+- [Spreads](docs/spreads.md)
+- [Theming](docs/theming.md)
+- [Internationalization](docs/i18n.md)
+- [AI integration](docs/ai-integration.md)
+- [Known issues](docs/known-issues.md)
+
+AI coding agents should start with [AGENTS.md](AGENTS.md).
 
 ## Deployment
 

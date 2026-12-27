@@ -2,7 +2,7 @@
 
 ## Overview
 
-Themes are driven entirely by CSS custom properties. Switching theme or palette requires only changing two HTML attributes (`data-theme`, `data-palette`) on `<html>`. No JavaScript recalculation, no class toggling on every element.
+Themes are driven entirely by CSS custom properties. Switching theme or palette requires only changing two HTML attributes (`data-theme`, `data-palette`) on `<html>`. Components need no changes. The exception is the canvas, whose colours are hard-coded in `useCanvasRenderer.ts`.
 
 ## CSS Custom Properties
 
@@ -32,6 +32,7 @@ The `@theme inline` block in `globals.css` maps these to Tailwind utility classe
   --color-foreground: var(--foreground);
   --color-muted:      var(--muted);
   --color-border:     var(--border);
+  --color-card-back:  var(--card-back);
 }
 ```
 
@@ -47,11 +48,11 @@ Four built-in palettes, each with light and dark variants:
 | `forest` | Dark green / copper — nature-grounded |
 | `crimson` | Deep red / ivory — passionate |
 | `celestial` | Indigo / silver — cosmic |
-| `custom` | User-defined primary, surface, accent colors |
+| `custom` | User-defined primary, surface, accent colors. Supported in code but not offered in Settings; its other tokens are dark only |
 
 ## No-Flash on Load
 
-A small inline `<script>` in the root `src/app/layout.tsx` runs before React hydration:
+A small inline `<script>` in the root `src/app/layout.tsx` runs before React hydration. Simplified (the real script also applies custom colours and falls back to dark/midnight):
 
 ```html
 <script dangerouslySetInnerHTML={{ __html: `
@@ -76,12 +77,23 @@ This prevents any flash of the wrong theme on page load/reload.
 
 ## Changing Theme at Runtime
 
-The `ThemeToggle` component and settings page both call `settingsSlice.updateSettings({ themeMode, colorPalette })`. The slice setter also updates `document.documentElement` attributes directly:
+The `ThemeToggle` component and settings page both call `setTheme(mode, palette?)` from `useSettingsActions()`. The slice's `applyThemeToDom` also updates `document.documentElement` directly:
 
 ```typescript
 document.documentElement.setAttribute('data-theme', resolvedMode);
 document.documentElement.setAttribute('data-palette', palette);
 ```
+
+The same logic exists in three places that must stay in step: the inline script in `src/app/layout.tsx`, `onRehydrateStorage` in `src/store/index.ts`, and `applyThemeToDom` in `src/store/settingsSlice.ts`.
+
+`system` mode is resolved when the theme is applied. It does not react to operating system changes while the page is open.
+
+## Adding a Palette
+
+1. Add light and dark token blocks to `src/app/globals.css`, defining all eight tokens
+2. Add the name to `ColorPalette` in `src/types/index.ts`
+3. Add it to `PALETTES` and `PALETTE_COLORS` in `src/app/[locale]/settings/page.tsx`
+4. Add `settings.palette.<name>` to both message files
 
 ## Custom Palette
 

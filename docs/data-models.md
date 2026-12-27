@@ -1,6 +1,6 @@
 # Data Models
 
-All interfaces are in `src/types/index.ts`.
+Shared interfaces are in `src/types/index.ts`.
 
 ## Card
 
@@ -15,15 +15,15 @@ interface Card {
   uprightKey: string;  // i18n key e.g. 'cards.ar00.upright'
   reversedKey: string; // i18n key e.g. 'cards.ar00.reversed'
   descriptionKey: string;
-  imagePath: string;   // '/cards/ar00.jpg'
-  keywords: string[];  // English-only keywords for search
+  imagePath: string;   // '/cards/ar00.jpg'; prefix with NEXT_PUBLIC_BASE_PATH when used
+  keywords: string[];  // English-only, shown on the card page
   element?: 'fire' | 'water' | 'air' | 'earth' | 'spirit';
 }
 ```
 
 ## SpreadPosition
 
-One position slot in a spread layout. Coordinates are normalized (0–1) within a 4:3 bounding box.
+One position slot in a spread layout. Coordinates are normalized (0–1) and mark the card centre. See [spreads.md](spreads.md#coordinates).
 
 ```typescript
 interface SpreadPosition {
@@ -48,7 +48,7 @@ interface SpreadDefinition {
   cardCount: number;      // 0 for free-reading (variable)
   positions: SpreadPosition[];
   isFreeReading: boolean;
-  previewLayout: 'linear' | 'grid' | 'cross' | 'circle' | 'free';
+  previewLayout: 'linear' | 'grid' | 'cross' | 'circle' | 'free';  // currently unused
   minCards?: number;      // free-reading only
   maxCards?: number;
 }
@@ -63,7 +63,7 @@ interface DrawnCard {
   position: SpreadPosition;
   card: Card;
   isReversed: boolean;
-  canvasX?: number;    // pixel coords (free-reading mode only)
+  canvasX?: number;    // normalized to canvas size (free-reading mode only)
   canvasY?: number;
   userLabel?: string;  // custom label (free-reading mode only)
 }
@@ -71,12 +71,15 @@ interface DrawnCard {
 
 ## Reading
 
-A completed (or in-progress) reading session, saved to the log.
+A reading session. The active one is held in memory; saved ones go to the log.
+
+Saved readings embed complete `Card` and `SpreadPosition` objects, so later changes to IDs or message keys do not reach them. See [Renaming or Removing a Spread](spreads.md#renaming-or-removing-a-spread).
 
 ```typescript
 interface Reading {
   id: string;          // UUID v4
   spreadId: string;
+  spreadNameKey: string;  // i18n key, kept so the log can show the name
   drawnCards: DrawnCard[];
   notes: string;
   createdAt: string;   // ISO 8601
@@ -86,7 +89,7 @@ interface Reading {
 
 ## UserSettings
 
-Persisted to localStorage via Zustand's `persist` middleware.
+Persisted to localStorage via Zustand's `persist` middleware. `locale` records the last language chosen; the URL decides which language is shown. The `custom` palette and the `ai*` fields have no UI.
 
 ```typescript
 interface UserSettings {
@@ -103,6 +106,8 @@ interface UserSettings {
 ```
 
 ## AI types
+
+Used only by code that is not currently active, apart from `Reading.aiInterpretation`, which the log displays if present. `src/lib/ai/types.ts` has its own version of these. See [ai-integration.md](ai-integration.md).
 
 ```typescript
 interface AIRequest {

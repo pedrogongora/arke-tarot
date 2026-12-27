@@ -2,64 +2,106 @@
 
 ## Overview
 
-Tarot Reader is a Next.js 15 App Router application with a React-based UI. Card spread rendering is done on HTML Canvas. State is managed with Zustand and persisted to localStorage.
+Arké Tarot is a client-only web app built with the Next.js 15 App Router and exported as static files (`output: 'export'`). Server Components run only at build time. Everything interactive runs in the browser, and user data is kept in localStorage.
+
+```
+messages/*.json ─┐
+src/data/*.ts ───┼─ next build ─→ out/ ─→ GitHub Pages ─→ browser
+src/app/** ──────┘                                          ├─ Zustand ↔ localStorage
+                                                            ├─ Canvas 2D spread
+                                                            └─ service worker cache
+```
 
 ## Directory Map
 
 ```
 src/
 ├── app/
-│   ├── layout.tsx              Root html/body + no-flash theme inline script
-│   ├── globals.css             CSS custom property tokens for all palettes and themes
-│   └── [locale]/               All user-facing pages (next-intl locale segment)
-│       ├── layout.tsx          AppShell + NextIntlClientProvider
+│   ├── layout.tsx              Root html/body, metadata, no-flash theme script, logo fonts
+│   ├── page.tsx                Client redirect to /en or /es from the browser language
+│   ├── manifest.ts             PWA manifest
+│   ├── globals.css             Theme tokens and base styles
+│   └── [locale]/
+│       ├── layout.tsx          NextIntlClientProvider + AppShell
 │       ├── page.tsx            Home
-│       ├── reading/            Spread selector and active reading
-│       ├── log/                Reading history
-│       ├── card/[cardId]/      Card reference
-│       └── settings/           User preferences
+│       ├── reading/            Spread selector
+│       │   └── [spreadId]/     Active reading (page.tsx + SpreadReadingView.tsx)
+│       ├── log/                Reading list, and detail through ?id= (LogDetailView.tsx)
+│       ├── card/               Card library
+│       │   └── [cardId]/       Card reference
+│       ├── settings/           Language, theme, palette, reversals
+│       ├── help/               Usage and install guide
+│       └── about/              About, licences
 ├── components/
-│   ├── layout/                 AppShell, Navbar, ThemeToggle
-│   ├── canvas/                 SpreadCanvas, renderer hook, interaction hook, geometry utils
+│   ├── layout/                 AppShell, Navbar, ThemeToggle, ArkeLogo
+│   ├── canvas/                 SpreadCanvas, renderer hook, interaction hook, geometry
 │   ├── spread/                 SpreadSelector, SpreadPreview
 │   ├── card/                   CardImage, CardDetail
-│   ├── reading/                ReadingPanel, ReadingNotes, ReadingActions, InterpretationBlock
+│   ├── reading/                ReadingPanel, ReadingNotes, ReadingActions, CopyPromptModal, InterpretationBlock
 │   ├── log/                    ReadingCard, ReadingDetail
 │   └── ui/                     Button, Modal, Spinner, LocaleSwitcher
-├── data/
-│   ├── cards.ts                All 78 card definitions
-│   ├── spreads.ts              All spread definitions (predefined + free-reading)
-│   └── cardImages.ts           cardId → /cards/filename.jpg map
+├── data/                       cards.ts, spreads.ts, cardImages.ts
+├── i18n/                       next-intl routing and message loading
 ├── lib/
-│   ├── ai/                     AIProvider interface + provider stubs
-│   ├── storage/                localStorage CRUD helpers
-│   └── utils/                  cn(), shuffle/draw utilities
-├── store/                      Zustand slices (reading, settings, log)
-├── types/                      All TypeScript interfaces
-└── i18n/                       next-intl routing and server config
+│   ├── ai/                     Copy-prompt builder, plus unused provider code
+│   ├── storage/                Legacy-reading normalisation, plus unused read helpers
+│   └── utils/                  cn(), shuffle/draw helpers
+├── store/                      Slices and store hooks
+├── types/                      Shared types
+└── middleware.ts               No effect under static export
 ```
 
-## Module Responsibilities
+## Rendering Model
 
-| Module | Responsibility |
-|---|---|
-| `app/[locale]/layout.tsx` | Wraps every page with AppShell and next-intl provider. Handles locale from URL. |
-| `components/canvas/SpreadCanvas.tsx` | Owns the `<canvas>` element. Delegates drawing to `useCanvasRenderer`, events to `useCanvasInteraction`. |
-| `data/cards.ts` | Single source of truth for all card metadata. i18n keys point to `messages/*.json`. |
-| `data/spreads.ts` | Defines every spread as a `SpreadDefinition`. Adding a new spread requires only a new entry here. |
-| `store/settingsSlice.ts` | Persists `UserSettings` to localStorage. Settings changes take effect immediately via CSS custom properties. |
-| `lib/ai/` | Abstraction layer for AI providers. `factory.ts` returns the right provider; each provider's `interpret()` builds its own prompt. |
+| Route | Component type | Notes |
+|---|---|---|
+| Home, help, about, card library, card detail | Server | Fully static content |
+| `/[locale]/reading` | Server page, client `SpreadSelector` | Mounting the selector clears the active reading |
+| `/[locale]/reading/[spreadId]` | Server page, client `SpreadReadingView` | One page per locale and spread |
+| `/[locale]/log` | Client | Reading IDs exist only in the browser, so detail uses `?id=` |
+| `/[locale]/settings` | Client | |
 
-## Data Flow
+## State
+
+`src/store/index.ts` creates three separate stores from slice factories:
+
+| Store | localStorage key | Contents |
+|---|---|---|
+| `useSettingsStore` | `tarot-settings` | `UserSettings`; also applies the theme to `<html>` |
+| `useLogStore` | `tarot-log` (version 1) | Saved readings, newest first |
+| `useReadingStore` | not persisted | Active reading, spread, `isDirty`, AI status fields |
+
+`isDirty` controls the Save button. Edits set it to true and `markSaved()` clears it. Saving again updates the existing log entry with the same ID.
+
+The number of cards revealed (`drawnCount`) and the pre-shuffled cards (`pendingCards`) are local state in `SpreadReadingView`, not in the store.
+
+## Reading Flow
 
 ```
-User selects spread
-  → SpreadSelector → navigate to /reading/[spreadId]
-  → reading page loads SpreadDefinition from data/spreads.ts
-  → SpreadCanvas renders empty positions
-  → User draws cards (deck.ts: shuffle + draw)
-  → DrawnCard[] stored in readingSlice
-  → SpreadCanvas re-renders with card images
-  → User saves → logSlice.addReading (persisted to localStorage)
-  → User requests AI → POST /api/interpret → AIProvider.interpret() → streamed response
+/reading → SpreadSelector clears the active reading
+  → /reading/[spreadId] → initReading(spread)
+  → Draw / Draw All
+      fixed spread:  drawForSpread() deals all positions once; cards are then revealed in order
+      free reading:  drawSingleCard() picks an undrawn card and a random position; the user labels and drags it
+  → addDrawnCard() → canvas and ReadingPanel update
+  → Save → addReading() or updateReading() → localStorage
+  → AI Prompt → CopyPromptModal → buildCopyPrompt() → clipboard
 ```
+
+## Canvas
+
+`SpreadCanvas` owns the `<canvas>` and shares mutable refs with two hooks:
+
+- `useCanvasRenderer` runs a continuous `requestAnimationFrame` loop: placeholders, card images, the deal animation and labels. It handles device pixel ratio and caches images in a module-level `Map`.
+- `useCanvasInteraction` attaches mouse, touch and wheel listeners for select, pan, zoom, pinch and free-reading drag. Movement under 6 px counts as a click.
+- `cardGeometry.ts` has pure functions for card size, position and rotated hit-testing.
+
+Viewport and drag state are refs, so changing them never re-renders React; the loop picks them up on the next frame. "Copy as PNG" uses `renderSpreadSnapshot`, a separate drawing path at a minimum width of 3200 px with no viewport or animation. **Changes to how cards are drawn must be made in both paths.**
+
+## PWA
+
+`@ducanh2912/next-pwa` generates `public/sw.js` during production builds only (git-ignored). Compiled assets, card images and icons are precached. Pages use network-first caching, so a page is available offline only after it has been visited online, for up to 24 hours.
+
+## Deployment
+
+A push to `main` runs [deploy.yml](../.github/workflows/deploy.yml): `npm ci`, `npm run build`, then publish `out/`. The base path `/arke-tarot` is set in `next.config.ts` and also written out in `src/app/manifest.ts` and `public/404.html`. The export produces `en.html` rather than `en/index.html`, so URLs must not end in a slash.

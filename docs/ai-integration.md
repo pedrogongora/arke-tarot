@@ -1,78 +1,34 @@
 # AI Integration
 
-## Status
+## Current Behaviour: Copy a Prompt
 
-Phase 1: Architecture defined, provider stubs in place. Prompt templates are out of scope until a dedicated session.
+The app never calls an AI service. The user copies a generated prompt and pastes it into an assistant of their choice.
 
-## Interface
+1. `CopyPromptModal` opens from an active reading (`ReadingActions`) or a saved one (`ReadingDetail`).
+2. It translates the spread, positions and cards into `ResolvedCard[]`, using the upright or reversed meaning as drawn.
+3. `buildCopyPrompt()` in `src/lib/ai/buildCopyPrompt.ts` builds the text: role, spread, cards, optional reflections, interpretation guidelines.
+4. The user can include or edit their reflections, preview the prompt, and copy it. Edits in the modal do not change the reading's notes.
 
-```typescript
-// src/lib/ai/types.ts
+Prompt text is written inline in English and Spanish in `buildCopyPrompt.ts`, not in `messages/`. Change both languages together. The function is pure and receives already-translated strings.
 
-interface AIRequest {
-  spread: SpreadDefinition;
-  drawnCards: DrawnCard[];
-  notes: string;
-  locale: 'en' | 'es';
-}
+## Unused Code
 
-interface AIResponse {
-  text: string;
-  provider: AIProviderName;
-  model: string;
-  generatedAt: string;  // ISO 8601
-}
+An earlier design had the app call AI providers directly. These parts remain but nothing starts them:
 
-interface AIProvider {
-  name: AIProviderName;
-  // Returns an async generator for streaming support
-  interpret(req: AIRequest, apiKey: string, model: string): AsyncGenerator<string>;
-}
-```
+| Code | State |
+|---|---|
+| `lib/ai/factory.ts` | `getProvider()` is never called |
+| `lib/ai/providers/claude.ts` | Implemented with `@anthropic-ai/sdk`, never called |
+| `lib/ai/providers/openai.ts`, `deepseek.ts` | Stubs that throw |
+| `lib/ai/buildPrompt.ts` | Used only by the Claude provider |
+| `InterpretationBlock`, AI fields in `readingSlice` | Mounted, but the status always stays `idle` |
+| `aiProvider`, `aiApiKey`, `aiModel` settings | No UI |
 
-## Providers
+There is no `/api/interpret` route, and a static export cannot have one. Before reviving direct calls, decide between:
 
-| Provider | File | SDK / Approach |
-|---|---|---|
-| Claude (Anthropic) | `src/lib/ai/providers/claude.ts` | `@anthropic-ai/sdk` (add in future session) |
-| OpenAI | `src/lib/ai/providers/openai.ts` | `openai` npm package |
-| DeepSeek | `src/lib/ai/providers/deepseek.ts` | OpenAI-compatible API with custom baseURL |
+- **Calling providers from the browser** with the user's own key. The key would be exposed to any script on the page, and provider CORS rules apply.
+- **Adding a separate backend**, which changes the hosting model.
 
-`src/lib/ai/factory.ts` exports `getProvider(name: AIProviderName): AIProvider`.
+Either option contradicts the in-app statement that nothing is sent to a server, so that text would need to change too.
 
-## API Route
-
-`src/app/api/interpret/route.ts` handles POST requests:
-
-1. Receives `{ request: AIRequest, apiKey: string, model: string, provider: AIProviderName }`
-2. Calls `getProvider(provider).interpret(request, apiKey, model)`
-3. Streams response chunks back via `ReadableStream`
-4. **The API key is never stored server-side** — it lives only in the user's `UserSettings` in localStorage and is sent per-request
-
-## Client Streaming
-
-The `InterpretationBlock` component fetches from `/api/interpret` and reads the stream:
-
-```typescript
-const res = await fetch('/api/interpret', { method: 'POST', body: JSON.stringify(payload) });
-const reader = res.body!.getReader();
-const decoder = new TextDecoder();
-while (true) {
-  const { done, value } = await reader.read();
-  if (done) break;
-  appendToStreamBuffer(decoder.decode(value));
-}
-```
-
-Zustand's `readingSlice.aiStreamBuffer` accumulates the streamed text.
-
-## Prompt Design (Future Session)
-
-Each provider's `interpret()` method builds its own prompt internally. The `AIRequest` provides all needed data:
-- Spread name and description
-- Each position's label and description
-- Card drawn for each position (name, upright/reversed, meaning)
-- User notes
-- Target language
-
-Prompts will be designed in a dedicated planning session and added to provider files without touching the interface.
+`AIRequest`, `AIResponse` and `AIProvider` are declared in both `src/types/index.ts` and `src/lib/ai/types.ts`. The AI code uses the second, whose `AIRequest` also has the resolved text fields.
