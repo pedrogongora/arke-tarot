@@ -47,7 +47,7 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
         'w-full max-w-md p-0 rounded-xl shadow-2xl',
         'bg-surface text-foreground border border-border',
         'backdrop:bg-black/60 backdrop:backdrop-blur-sm',
-        'open:animate-in open:fade-in-0 open:zoom-in-95',
+        'open:modal-enter',
         className
       )}
     >
