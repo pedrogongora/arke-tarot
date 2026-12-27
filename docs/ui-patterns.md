@@ -61,7 +61,7 @@ Notes and actions stay fixed at the bottom of the panel. Selection links both si
 - Section labels: `text-xs font-semibold uppercase tracking-wide` (or `tracking-widest`) in `text-muted` or `text-primary`.
 - Hierarchy: `text-foreground` for content, `text-muted` for secondary text, `text-accent` for ornaments and position labels.
 - Ornaments are the characters ✦ and ◆. Icons are inline SVG with `stroke="currentColor"`.
-- Text uses the system font. Cinzel, loaded from Google Fonts, is for the logo only.
+- Text uses the system font. Cinzel is for the logo only. `next/font/google` downloads it during the build and serves it from this site, so builds need internet access.
 - Destructive actions ask for confirmation inline, not in a dialog.
 
 ## Accessibility

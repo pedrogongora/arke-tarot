@@ -1,5 +1,15 @@
+import { Cinzel, Cinzel_Decorative } from 'next/font/google';
 import type { SupportedLocale } from '@/types';
+import { cn } from '@/lib/utils/cn';
 import '@/app/globals.css';
+
+// Downloaded at build time and served from this site, so visitors never contact Google
+const cinzel = Cinzel({ weight: '400', subsets: ['latin'], variable: '--font-cinzel' });
+const cinzelDecorative = Cinzel_Decorative({
+  weight: '400',
+  subsets: ['latin'],
+  variable: '--font-cinzel-decorative',
+});
 
 // Inline script runs before React hydration to prevent theme flash.
 const themeScript = `
@@ -41,14 +51,17 @@ interface RootDocumentProps {
 /** The <html> shell. Each root layout renders it, so every page declares its own language. */
 export function RootDocument({ lang, children }: RootDocumentProps) {
   return (
-    <html lang={lang} data-theme="dark" data-palette="midnight" suppressHydrationWarning>
+    <html
+      lang={lang}
+      data-theme="dark"
+      data-palette="midnight"
+      className={cn(cinzel.variable, cinzelDecorative.variable)}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <meta name="theme-color" content="#0d0b1a" />
         <meta name="mobile-web-app-capable" content="yes" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Cinzel+Decorative:wght@400&display=swap" rel="stylesheet" />
       </head>
       <body>{children}</body>
     </html>
