@@ -30,10 +30,11 @@ export function SpreadReadingView({ spreadId }: SpreadReadingViewProps) {
   const addDrawnCard = useReadingStore((s) => s.addDrawnCard);
   const updateCardPosition = useReadingStore((s) => s.updateCardPosition);
   const activeReading = useReadingStore((s) => s.activeReading);
+  const isCurrentReading = activeReading?.spreadId === spreadId;
+  const drawnCards = isCurrentReading ? activeReading.drawnCards : [];
+  const lastDrawnId = drawnCards.at(-1)?.card.id;
 
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
-  const [pendingCards, setPendingCards] = useState<ReturnType<typeof drawForSpread> | null>(null);
-  const [drawnCount, setDrawnCount] = useState(0);
 
   const [showAddCardDialog, setShowAddCardDialog] = useState(false);
   const [pendingLabel, setPendingLabel] = useState('');
@@ -44,36 +45,19 @@ export function SpreadReadingView({ spreadId }: SpreadReadingViewProps) {
   }, [showAddCardDialog]);
 
   useEffect(() => {
-    if (!activeReading || activeReading.spreadId !== spreadId) {
-      initReading(spread!);
-      setPendingCards(null);
-      setDrawnCount(0);
-    }
-  }, [spreadId]);
+    if (!isCurrentReading) initReading(spread);
+  }, [isCurrentReading, initReading, spread]);
 
-  const getOrCreatePendingCards = () => {
-    if (pendingCards) return pendingCards;
-    const cards = drawForSpread(spread!.positions, settings.reversalEnabled, settings.reversalChance);
-    setPendingCards(cards);
-    return cards;
-  };
+  // Always derived from the stored reading, which outlives this component
+  const drawRemaining = () =>
+    drawForSpread(spread.positions, drawnCards, settings.reversalEnabled, settings.reversalChance);
 
-  const handleDrawNext = () => {
-    if (!spread || drawnCount >= spread.positions.length) return;
-    const cards = getOrCreatePendingCards();
-    addDrawnCard(cards[drawnCount]);
-    setDrawnCount((n) => n + 1);
-  };
+  const handleDrawNext = () => drawRemaining().slice(0, 1).forEach(addDrawnCard);
 
-  const handleDrawAll = () => {
-    if (!spread || drawnCount >= spread.positions.length) return;
-    const cards = getOrCreatePendingCards();
-    cards.slice(drawnCount).forEach((dc) => addDrawnCard(dc));
-    setDrawnCount(spread.positions.length);
-  };
+  const handleDrawAll = () => drawRemaining().forEach(addDrawnCard);
 
   const addFreeReadingCard = () => {
-    if (!spread?.isFreeReading) return;
+    if (!spread.isFreeReading) return;
     const label = pendingLabel.trim() || t('freeReading.addCard');
     const newCard = drawSingleCard(drawnCards, settings.reversalEnabled, settings.reversalChance);
     addDrawnCard({ ...newCard, userLabel: label });
@@ -87,7 +71,7 @@ export function SpreadReadingView({ spreadId }: SpreadReadingViewProps) {
 
   const handleLabelInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key !== 'Enter') return;
-    if (!spread?.isFreeReading || drawnCards.length >= (spread.maxCards ?? 78)) return;
+    if (!spread.isFreeReading || drawnCards.length >= (spread.maxCards ?? 78)) return;
     addFreeReadingCard();
     if (drawnCards.length + 1 >= (spread.maxCards ?? 78)) {
       setShowAddCardDialog(false);
@@ -100,21 +84,16 @@ export function SpreadReadingView({ spreadId }: SpreadReadingViewProps) {
     updateCardPosition(cardId, normalizedX, normalizedY);
   };
 
-  const drawnCards = activeReading?.drawnCards ?? [];
-
   useEffect(() => {
-    if (drawnCards.length === 0) return;
-    const last = drawnCards[drawnCards.length - 1];
-    document.getElementById(`panel-card-${last.card.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }, [drawnCards.length]);
+    if (!lastDrawnId) return;
+    document.getElementById(`panel-card-${lastDrawnId}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [lastDrawnId]);
 
   const positionLabels = Object.fromEntries(
     spread.positions.map((pos) => [pos.id, tAll(pos.labelKey as Parameters<typeof tAll>[0])])
   );
 
-  const allDrawn = spread.isFreeReading
-    ? drawnCards.length >= (spread.maxCards ?? 78)
-    : drawnCount >= (spread?.positions.length ?? 0);
+  const allDrawn = drawnCards.length >= (spread.isFreeReading ? (spread.maxCards ?? 78) : spread.positions.length);
 
   return (
     <div className="flex flex-col h-[calc(100vh-3.5rem)] lg:flex-row">
@@ -164,7 +143,7 @@ export function SpreadReadingView({ spreadId }: SpreadReadingViewProps) {
           <div className="flex-shrink-0 h-1.5 bg-border/30">
             <div
               className="h-full bg-accent transition-all duration-500 ease-out"
-              style={{ width: `${(drawnCount / spread.positions.length) * 100}%` }}
+              style={{ width: `${(drawnCards.length / spread.positions.length) * 100}%` }}
             />
           </div>
         )}

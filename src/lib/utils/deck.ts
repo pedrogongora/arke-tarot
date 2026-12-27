@@ -1,5 +1,5 @@
 import { CARDS } from '@/data/cards';
-import type { Card, DrawnCard, SpreadPosition } from '@/types';
+import type { DrawnCard, SpreadPosition } from '@/types';
 
 
 /** Fisher-Yates shuffle — returns a new shuffled array. */
@@ -10,12 +10,6 @@ export function shuffle<T>(arr: T[]): T[] {
     [result[i], result[j]] = [result[j], result[i]];
   }
   return result;
-}
-
-/** Draw `count` unique cards from the deck. */
-export function drawCards(count: number): Card[] {
-  const shuffled = shuffle(CARDS);
-  return shuffled.slice(0, count);
 }
 
 /** Determine if a drawn card should be reversed based on chance. */
@@ -58,18 +52,23 @@ export function drawSingleCard(
 }
 
 /**
- * Draw cards for a spread, pairing each card with its position.
- * If reversalEnabled is false, all cards are drawn upright.
+ * Draw a card for every position that does not have one yet, in position order.
+ * Never repeats a card in `alreadyDrawn`. Pass an empty array for a new reading.
  */
 export function drawForSpread(
   positions: SpreadPosition[],
+  alreadyDrawn: DrawnCard[],
   reversalEnabled: boolean,
   reversalChance: number
 ): DrawnCard[] {
-  const cards = drawCards(positions.length);
-  return positions.map((position, i) => ({
-    position,
-    card: cards[i],
-    isReversed: reversalEnabled ? isReversed(reversalChance) : false,
-  }));
+  const filled = new Set(alreadyDrawn.map((dc) => dc.position.id));
+  const used = new Set(alreadyDrawn.map((dc) => dc.card.id));
+  const deck = shuffle(CARDS.filter((c) => !used.has(c.id)));
+  return positions
+    .filter((position) => !filled.has(position.id))
+    .map((position, i) => ({
+      position,
+      card: deck[i],
+      isReversed: reversalEnabled ? isReversed(reversalChance) : false,
+    }));
 }

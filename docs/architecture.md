@@ -73,7 +73,7 @@ src/
 
 `isDirty` controls the Save button. Edits set it to true and `markSaved()` clears it. Saving again updates the existing log entry with the same ID.
 
-The number of cards revealed (`drawnCount`) and the pre-shuffled cards (`pendingCards`) are local state in `SpreadReadingView`, not in the store.
+`SpreadReadingView` derives progress from the stored `drawnCards`. Do not track it in local state: the view remounts when the language changes, while the reading survives.
 
 ## Reading Flow
 
@@ -81,7 +81,7 @@ The number of cards revealed (`drawnCount`) and the pre-shuffled cards (`pending
 /reading → SpreadSelector clears the active reading
   → /reading/[spreadId] → initReading(spread)
   → Draw / Draw All
-      fixed spread:  drawForSpread() deals all positions once; cards are then revealed in order
+      fixed spread:  drawForSpread() draws for the positions still empty; Draw Card uses the first, Draw All uses them all
       free reading:  drawSingleCard() picks an undrawn card and a random position; the user labels and drags it
   → addDrawnCard() → canvas and ReadingPanel update
   → Save → addReading() or updateReading() → localStorage
