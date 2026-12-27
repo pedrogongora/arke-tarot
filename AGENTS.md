@@ -31,7 +31,7 @@ node scripts/generate-icons.mjs   # regenerate icons from public/icon.svg
 1. **Static export.** No POST route handlers, Server Actions, runtime middleware, cookies/headers or on-demand rendering. `src/middleware.ts` exists but has no effect.
 2. **Every dynamic route needs `generateStaticParams`** covering all locales. IDs known only at runtime go in the query string, as in `/log?id=<uuid>`, read with `useSearchParams` inside `<Suspense>`.
 3. **Base path is `/arke-tarot`.** `next/link`, `useRouter` and `usePathname` handle it. Raw asset URLs, including `next/image` `src`, do not: prefix them with `process.env.NEXT_PUBLIC_BASE_PATH ?? ''`. `window.location.pathname` includes the base path; do not parse it for locale.
-4. **No trailing slashes in URLs.** `/en` works and `/en/` is a 404 on GitHub Pages.
+4. **Exported URLs end in a slash** (`trailingSlash: true`). Write links without one; `next/link` and the router add it. `usePathname()` returns it, so normalise before comparing.
 5. **Saved readings are a persistent format.** Entries in `tarot-log` embed full card and position objects. Do not rename or remove card IDs, spread IDs, or name/label/description message keys without a migration (see `normalizeLegacyReading` and the store `version`).
 6. **Privacy is a product promise.** Do not add analytics or send readings, notes or settings anywhere.
 

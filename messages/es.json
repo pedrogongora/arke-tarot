@@ -451,5 +451,10 @@
     "installDesktop": "En navegadores de escritorio (Chrome, Edge): busca el ícono de instalación en la barra de direcciones o abre el menú del navegador y elige \"Instalar Arké Tarot\".",
     "installMobile": "En Android: toca el menú del navegador y elige \"Agregar a pantalla de inicio\". En iPhone / iPad: toca el botón Compartir en Safari y luego \"Agregar a pantalla de inicio\".",
     "installNote": "Las interpretaciones de IA ocurren fuera de la aplicación — copia el prompt y pégalo en el asistente de IA que prefieras, lo cual requiere conexión a internet. Todo lo demás — sacar cartas, explorar la biblioteca, consultar tu registro — funciona completamente sin conexión."
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "text": "Esta página no existe o ha cambiado de lugar.",
+    "home": "Ir a la página de inicio"
   }
 }

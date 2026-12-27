@@ -89,6 +89,10 @@ const withPWA = withPWAInit({
 const nextConfig: NextConfig = {
   output: 'export',
   basePath: '/arke-tarot',
+  // Exports en/index.html rather than en.html, so both /en and /en/ work on GitHub Pages
+  trailingSlash: true,
+  // Next.js has no other way to build a 404 page with more than one root layout
+  experimental: { globalNotFound: true },
   env: {
     NEXT_PUBLIC_BASE_PATH: '/arke-tarot',
   },

@@ -26,7 +26,7 @@ const NAV_LINKS: NavLink[] = [
 export function Navbar() {
   const t = useTranslations('nav');
   const locale = useLocale();
-  const pathname = usePathname();
+  const pathname = usePathname().replace(/\/$/, ''); // usePathname keeps the trailing slash
   const [menuOpen, setMenuOpen] = useState(false);
 
   const isActive = (href: string) => {

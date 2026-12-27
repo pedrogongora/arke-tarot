@@ -561,5 +561,10 @@
     "installDesktop": "On desktop browsers (Chrome, Edge): look for the install icon in the address bar, or open the browser menu and choose \"Install Arké Tarot\".",
     "installMobile": "On Android: tap the browser menu and choose \"Add to Home Screen\". On iPhone / iPad: tap the Share button in Safari then \"Add to Home Screen\".",
     "installNote": "AI interpretations happen outside the app — copy the prompt and paste it into any AI assistant of your choice, which requires an internet connection. Everything else — drawing cards, browsing the library, reading your log — works fully offline."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This page does not exist or has moved.",
+    "home": "Go to the home page"
   }
 }
