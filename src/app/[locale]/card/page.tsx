@@ -42,7 +42,7 @@ export default async function CardLibraryPage({ params }: CardLibraryPageProps) 
                   <div className="relative overflow-hidden rounded shadow-md w-full aspect-[0.565] transition-transform duration-200 group-hover:scale-105 group-hover:shadow-lg group-hover:shadow-primary/20">
                     <Image
                       src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}${card.imagePath}`}
-                      alt={card.id}
+                      alt={tCards(`${card.id}.name` as Parameters<typeof tCards>[0])}
                       fill
                       sizes="(max-width: 640px) 22vw, (max-width: 768px) 15vw, 10vw"
                       className="object-cover"
