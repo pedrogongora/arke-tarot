@@ -34,7 +34,7 @@ src/
 │       └── about/              About, licences
 ├── components/
 │   ├── layout/                 RootDocument, AppShell, Navbar, ThemeSync, ThemeToggle, ArkeLogo
-│   ├── canvas/                 SpreadCanvas, renderer hook, interaction hook, geometry
+│   ├── canvas/                 SpreadCanvas, drawing, image cache, renderer and interaction hooks, geometry
 │   ├── spread/                 SpreadSelector, SpreadPreview
 │   ├── card/                   CardImage, CardDetail
 │   ├── reading/                ReadingPanel, ReadingNotes, ReadingActions, CopyPromptModal
@@ -94,11 +94,13 @@ src/
 
 `SpreadCanvas` owns the `<canvas>` and shares mutable refs with two hooks:
 
-- `useCanvasRenderer` runs a continuous `requestAnimationFrame` loop: placeholders, card images, the deal animation and labels. It handles device pixel ratio and caches images in a module-level `Map`.
+- `useCanvasRenderer` runs a continuous `requestAnimationFrame` loop, handling device pixel ratio, the viewport and deal animation timing.
 - `useCanvasInteraction` attaches mouse, touch and wheel listeners for select, pan, zoom, pinch and free-reading drag. Movement under 6 px counts as a click.
+- `drawSpread.ts` draws placeholders, cards and labels. It is synchronous and the only drawing code.
+- `cardImageCache.ts` loads card images and shares them between canvases. Cards still loading are skipped until a later frame.
 - `cardGeometry.ts` has pure functions for card size, position and rotated hit-testing.
 
-Viewport and drag state are refs, so changing them never re-renders React; the loop picks them up on the next frame. "Copy as PNG" uses `renderSpreadSnapshot`, a separate drawing path at a minimum width of 3200 px with no viewport or animation. **Changes to how cards are drawn must be made in both paths.**
+Viewport and drag state are refs, so changing them never re-renders React; the loop picks them up on the next frame. "Copy as PNG" (`renderSpreadSnapshot`) loads every image first, then calls the same `drawSpread` at a minimum width of 3200 px, without viewport or animation.
 
 ## PWA
 

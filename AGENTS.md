@@ -70,7 +70,7 @@ node scripts/generate-icons.mjs   # regenerate icons from public/icon.svg
 - **Add a spread:** entry in `src/data/spreads.ts` plus messages in both locales. See [docs/spreads.md](docs/spreads.md).
 - **Add a page:** follow the templates in [docs/ui-patterns.md](docs/ui-patterns.md); add it to `OFFLINE_PAGES` in `next.config.ts`, and to `NAV_LINKS` in `Navbar.tsx` if needed. New spreads are picked up automatically.
 - **Add a locale or palette:** several files each. Checklists in [docs/i18n.md](docs/i18n.md) and [docs/theming.md](docs/theming.md).
-- **Change canvas drawing:** `useCanvasRenderer.ts` has two parallel drawing paths, the live loop and `renderSpreadSnapshot` (PNG copy). Update both.
+- **Change canvas drawing:** edit `src/components/canvas/drawSpread.ts`. The live canvas and "Copy as PNG" both use it, so check both.
 - **Change the AI prompt:** edit `src/lib/ai/buildCopyPrompt.ts` in both languages. See [docs/ai-integration.md](docs/ai-integration.md).
 
 ## Further reading

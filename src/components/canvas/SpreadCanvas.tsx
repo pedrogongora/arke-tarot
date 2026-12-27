@@ -6,7 +6,8 @@ import type { SpreadDefinition, DrawnCard } from '@/types';
 import { useCanvasRenderer, renderSpreadSnapshot } from './useCanvasRenderer';
 import { useCanvasInteraction } from './useCanvasInteraction';
 import { cn } from '@/lib/utils/cn';
-import type { DragState, Viewport } from './useCanvasRenderer';
+import type { DragState } from './drawSpread';
+import type { Viewport } from './useCanvasRenderer';
 import { calcCardHeight, spreadPositionToRect, CARD_ASPECT } from './cardGeometry';
 
 interface SpreadCanvasProps {

@@ -3,7 +3,8 @@
 import { useEffect, type RefObject } from 'react';
 import type { SpreadDefinition, DrawnCard } from '@/types';
 import { spreadPositionToRect, calcCardHeight, cardContainsPoint, CARD_ASPECT } from './cardGeometry';
-import type { DragState, Viewport } from './useCanvasRenderer';
+import type { DragState } from './drawSpread';
+import type { Viewport } from './useCanvasRenderer';
 
 interface UseCanvasInteractionOptions {
   canvasRef: RefObject<HTMLCanvasElement | null>;
