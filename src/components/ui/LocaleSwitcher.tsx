@@ -1,24 +1,13 @@
 'use client';
 
 import { useLocale } from 'next-intl';
-import { useRouter, usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils/cn';
-import { useSettingsActions } from '@/store';
+import { useSwitchLocale } from '@/lib/hooks/useSwitchLocale';
 import type { SupportedLocale } from '@/types';
 
 export function LocaleSwitcher({ className }: { className?: string }) {
   const locale = useLocale();
-  const router = useRouter();
-  const pathname = usePathname();
-  const { setLocale } = useSettingsActions();
-
-  const switchLocale = (next: SupportedLocale) => {
-    setLocale(next);
-    // Replace the locale segment in the current path
-    const segments = pathname.split('/');
-    segments[1] = next;
-    router.push(segments.join('/'));
-  };
+  const switchLocale = useSwitchLocale();
 
   return (
     <div className={cn('flex gap-1', className)}>
