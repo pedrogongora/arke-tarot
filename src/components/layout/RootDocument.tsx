@@ -1,27 +1,5 @@
-import type { Metadata } from 'next';
-import './globals.css';
-
-// Next.js does not add the base path to metadata icon URLs
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
-
-export const metadata: Metadata = {
-  title: 'Arké Tarot',
-  description: 'Draw cards. Listen to what arises.',
-  applicationName: 'Arké Tarot',
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: 'black-translucent',
-    title: 'Arké',
-  },
-  formatDetection: { telephone: false },
-  icons: {
-    apple: `${basePath}/apple-touch-icon.png`,
-    icon: [
-      { url: `${basePath}/icon.svg`, type: 'image/svg+xml' },
-      { url: `${basePath}/favicon.png`, sizes: '32x32', type: 'image/png' },
-    ],
-  },
-};
+import type { SupportedLocale } from '@/types';
+import '@/app/globals.css';
 
 // Inline script runs before React hydration to prevent theme flash.
 const themeScript = `
@@ -55,9 +33,15 @@ const themeScript = `
 })();
 `;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+interface RootDocumentProps {
+  lang: SupportedLocale;
+  children: React.ReactNode;
+}
+
+/** The <html> shell. Each root layout renders it, so every page declares its own language. */
+export function RootDocument({ lang, children }: RootDocumentProps) {
   return (
-    <html lang="en" data-theme="dark" data-palette="midnight" suppressHydrationWarning>
+    <html lang={lang} data-theme="dark" data-palette="midnight" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <meta name="theme-color" content="#0d0b1a" />

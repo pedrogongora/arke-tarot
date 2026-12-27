@@ -19,7 +19,7 @@ export interface SettingsSlice {
   setAIProvider: (provider: AIProviderName, apiKey?: string, model?: string) => void;
 }
 
-function applyThemeToDom(mode: ThemeMode, palette: ColorPalette, custom?: CustomPalette) {
+export function applyThemeToDom(mode: ThemeMode, palette: ColorPalette, custom?: CustomPalette) {
   if (typeof document === 'undefined') return;
   const resolved =
     mode === 'system'

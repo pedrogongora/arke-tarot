@@ -17,12 +17,11 @@ src/app/** ──────┘                                          ├─
 ```
 src/
 ├── app/
-│   ├── layout.tsx              Root html/body, metadata, no-flash theme script, logo fonts
-│   ├── page.tsx                Client redirect to /en or /es from the browser language
+│   ├── (root)/                 / page: redirects to /en or /es from the browser language. Has its own root layout
 │   ├── manifest.ts             PWA manifest
 │   ├── globals.css             Theme tokens and base styles
 │   └── [locale]/
-│       ├── layout.tsx          NextIntlClientProvider + AppShell
+│       ├── layout.tsx          Root layout per locale: RootDocument, NextIntlClientProvider, AppShell
 │       ├── page.tsx            Home
 │       ├── reading/            Spread selector
 │       │   └── [spreadId]/     Active reading (page.tsx + SpreadReadingView.tsx)
@@ -33,7 +32,7 @@ src/
 │       ├── help/               Usage and install guide
 │       └── about/              About, licences
 ├── components/
-│   ├── layout/                 AppShell, Navbar, ThemeToggle, ArkeLogo
+│   ├── layout/                 RootDocument, AppShell, Navbar, ThemeSync, ThemeToggle, ArkeLogo
 │   ├── canvas/                 SpreadCanvas, renderer hook, interaction hook, geometry
 │   ├── spread/                 SpreadSelector, SpreadPreview
 │   ├── card/                   CardImage, CardDetail

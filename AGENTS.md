@@ -40,7 +40,8 @@ node scripts/generate-icons.mjs   # regenerate icons from public/icon.svg
 | Path | Contents |
 |---|---|
 | `src/app/[locale]/` | Pages: home, `reading/`, `reading/[spreadId]`, `log/`, `card/`, `card/[cardId]`, `settings/`, `help/`, `about/` |
-| `src/app/layout.tsx`, `globals.css` | Root HTML, no-flash theme script, colour tokens |
+| `src/app/globals.css` | Colour tokens |
+| `src/components/layout/RootDocument.tsx` | `<html>` shell with the no-flash theme script. There is no `src/app/layout.tsx`: `(root)/` and `[locale]/` each have a root layout so `<html lang>` is right |
 | `src/components/{layout,canvas,spread,card,reading,log,ui}/` | Components by feature; `ui/` holds shared primitives |
 | `src/data/` | Static card, spread and image definitions |
 | `src/store/` | Zustand slices; `index.ts` creates the stores and exports hooks |

@@ -10,7 +10,6 @@ Found in the code review of 2026-12-27. Remove entries as they are fixed.
 ## Text and Accessibility
 
 6. **Untranslated English text:** the subtitle in `reading/page.tsx`, "Reading not found." in `LogDetailView`, tooltips and label in `SpreadCanvas`, and `aria-label`s in `ThemeToggle`, `Modal` and `CopyPromptModal`. Card keywords exist only in English.
-7. **`<html lang>` is always `en`,** including on Spanish pages.
 8. **Card image `alt` text is the card ID** (`ar00`), not the card's name.
 9. **In-app text is out of date:** About lists a Five-Card spread that does not exist. Help mentions a shuffle step and a "Copy Interpretation Prompt" button; there is no shuffle step and the button reads "AI Prompt".
 10. **Fonts load from Google on every page.** This exposes visitors' IP addresses to Google, which sits badly with the privacy statement. Self-hosting Cinzel would fix it.

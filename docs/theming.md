@@ -52,7 +52,7 @@ Four built-in palettes, each with light and dark variants:
 
 ## No-Flash on Load
 
-A small inline `<script>` in the root `src/app/layout.tsx` runs before React hydration. Simplified (the real script also applies custom colours and falls back to dark/midnight):
+A small inline `<script>` in `src/components/layout/RootDocument.tsx` runs before React hydration. Simplified (the real script also applies custom colours and falls back to dark/midnight):
 
 ```html
 <script dangerouslySetInnerHTML={{ __html: `
@@ -84,7 +84,9 @@ document.documentElement.setAttribute('data-theme', resolvedMode);
 document.documentElement.setAttribute('data-palette', palette);
 ```
 
-The same logic exists in three places that must stay in step: the inline script in `src/app/layout.tsx`, `onRehydrateStorage` in `src/store/index.ts`, and `applyThemeToDom` in `src/store/settingsSlice.ts`.
+Changing language remounts `<html>` and resets its attributes; `ThemeSync` in `AppShell` reapplies the theme before paint.
+
+The same logic exists in three places that must stay in step: the inline script in `RootDocument.tsx`, `onRehydrateStorage` in `src/store/index.ts`, and `applyThemeToDom` in `src/store/settingsSlice.ts`.
 
 `system` mode is resolved when the theme is applied. It does not react to operating system changes while the page is open.
 
