@@ -18,6 +18,7 @@ npm run lint        # ESLint (Next.js rules)
 npm test            # Vitest
 npm run build       # static export to out/
 npm run check-export  # after build: every page is available offline
+npm run design      # serve design prototypes: http://localhost:3001/docs/design/ui-redesign.html
 node scripts/generate-icons.mjs   # regenerate icons from public/icon.svg
 ```
 

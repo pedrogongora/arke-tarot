@@ -11,7 +11,8 @@
     "type-check": "tsc --noEmit",
     "lint": "eslint .",
     "test": "node scripts/test.mjs",
-    "check-export": "node scripts/check-export.mjs"
+    "check-export": "node scripts/check-export.mjs",
+    "design": "npx serve . -l 3001"
   },
   "dependencies": {
     "clsx": "^2.1.1",

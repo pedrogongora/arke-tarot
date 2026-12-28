@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Arké Tarot — canvas-first UI prototype</title>
+<style>
+/* ════════════════════════════════════════════════════════════════
+   Midnight palette, copied from src/app/globals.css
+════════════════════════════════════════════════════════════════ */
+:root[data-theme="light"] {
+  --background: #f8f6f0; --surface: #ffffff; --primary: #2a1f5e;
+  --accent: #c9a84c; --foreground: #1a1a2e; --muted: #6b6b8a;
+  --border: #d4d0e0; --card-back: #2a1f5e;
+}
+:root[data-theme="dark"] {
+  --background: #0d0b1a; --surface: #1a1730; --primary: #9b8fe8;
+  --accent: #c9a84c; --foreground: #e8e6f5; --muted: #8a87aa;
+  --border: #2d2a48; --card-back: #1a1730;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overscroll-behavior: none; }
+body {
+  background: var(--background); color: var(--foreground);
+  font-family: ui-sans-serif, system-ui, sans-serif; line-height: 1.5;
+  overflow: hidden; transition: background-color .2s ease, color .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; padding: 0; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ── Shared glass style for every floating element ─────────────── */
+.glass {
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 24px rgb(0 0 0 / .18);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   Stage: the full-viewport canvas layer
+════════════════════════════════════════════════════════════════ */
+#stage {
+  position: fixed; inset: 0; overflow: hidden; touch-action: none;
+  cursor: grab; user-select: none; -webkit-user-select: none;
+  /* the app's canvas-bg-texture becomes the page background */
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--primary) 8%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+#stage.panning { cursor: grabbing; }
+#world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+
+/* ── Cards ──────────────────────────────────────────────────────── */
+.card {
+  position: absolute; width: 140px; height: 240px;
+  transform: translate(-50%, -50%) translate(var(--fx, 0px), var(--fy, 0px)) rotate(var(--rot, 0deg));
+  transition: transform .25s cubic-bezier(.2, .8, .3, 1);
+}
+.card.no-anim { transition: none; }
+.card-inner {
+  width: 100%; height: 100%; border-radius: 8px; overflow: hidden;
+  background: var(--card-back); border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  box-shadow: 0 2px 10px rgb(0 0 0 / .3);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.card.reversed .card-inner { transform: rotate(180deg); }
+.card-inner img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.card.img-missing .card-inner {
+  background: linear-gradient(160deg, var(--primary), var(--card-back) 70%);
+  display: flex; align-items: center; justify-content: center;
+}
+.card.img-missing .card-inner::after {
+  content: attr(data-name); color: var(--accent); font-size: 13px; font-weight: 600;
+  text-align: center; padding: 8px;
+}
+.card.img-missing.reversed .card-inner::after { transform: rotate(180deg); }
+
+.card.selected .card-inner {
+  box-shadow: 0 0 0 2px var(--primary), 0 0 22px color-mix(in srgb, var(--primary) 70%, transparent);
+}
+.card.peek, .card.dragging, .card.fanned { z-index: 500 !important; }
+.card.peek .card-inner, .card.dragging .card-inner {
+  box-shadow: 0 14px 34px rgb(0 0 0 / .5), 0 0 0 1.5px var(--accent);
+}
+.card.reversed.peek .card-inner, .card.reversed.dragging .card-inner {
+  transform: rotate(180deg) scale(1.06);
+}
+.card.peek:not(.reversed) .card-inner, .card.dragging:not(.reversed) .card-inner { transform: scale(1.06); }
+.card.dragging { transition: none; }
+.card.fanned .card-inner { box-shadow: 0 10px 28px rgb(0 0 0 / .45); }
+
+.card-label {
+  position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%);
+  white-space: nowrap; font-size: 13px; font-weight: 700; color: var(--primary);
+  opacity: .9; pointer-events: none; text-shadow: 0 1px 3px var(--background);
+}
+.card.fanned .card-label, .card.peek .card-label {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  padding: 1px 8px; border-radius: 99px; border: 1px solid var(--border); opacity: 1;
+}
+
+/* Empty position placeholder (fixed spreads) */
+.placeholder {
+  position: absolute; width: 140px; height: 240px;
+  transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+  border: 1.5px dashed color-mix(in srgb, var(--primary) 45%, transparent);
+  border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; text-align: center; padding: 8px;
+  color: color-mix(in srgb, var(--primary) 80%, transparent); pointer-events: none;
+}
+
+/* Deal-in animation */
+@keyframes deal { from { opacity: 0; transform: translate(-50%, -50%) translate(0, -340px) scale(.9) rotate(var(--rot, 0deg)); } }
+.card.dealing { animation: deal .5s cubic-bezier(.2, .8, .3, 1); }
+
+/* ════════════════════════════════════════════════════════════════
+   Translucent navbar — canvas runs underneath it
+════════════════════════════════════════════════════════════════ */
+#navbar {
+  position: fixed; top: 0; left: 0; right: 0; height: 56px; z-index: 40;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px; border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  background: color-mix(in srgb, var(--background) 72%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+#navbar .logo { font-weight: 800; letter-spacing: .04em; }
+#navbar .logo span { color: var(--accent); }
+#navbar .links { display: flex; gap: 18px; font-size: 14px; color: var(--muted); }
+#navbar .links b { color: var(--foreground); }
+#navbar .right { display: flex; align-items: center; gap: 8px; }
+
+/* Mobile: links fold into a hamburger menu, as in the real Navbar */
+#navBurger {
+  display: none; width: 36px; height: 36px; border-radius: 10px;
+  align-items: center; justify-content: center; font-size: 17px; color: var(--muted);
+}
+#navBurger:hover { color: var(--foreground); background: color-mix(in srgb, var(--primary) 12%, transparent); }
+@media (max-width: 1023px) {
+  #navbar .links { display: none; }
+  #navBurger { display: flex; }
+}
+#navMenu {
+  position: fixed; top: 62px; right: 10px; z-index: 50; min-width: 180px;
+  border-radius: 14px; padding: 6px; display: none; flex-direction: column;
+}
+#navMenu.open { display: flex; }
+#navMenu button {
+  text-align: left; padding: 10px 14px; border-radius: 9px;
+  font-size: 14px; font-weight: 500; color: var(--muted);
+}
+#navMenu button:hover { color: var(--foreground); background: color-mix(in srgb, var(--surface) 70%, transparent); }
+#navMenu button.active { color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, transparent); }
+
+/* ════════════════════════════════════════════════════════════════
+   Floating header pill (top-left)
+════════════════════════════════════════════════════════════════ */
+#headerPill {
+  position: fixed; top: 68px; left: 12px; z-index: 30;
+  border-radius: 16px; padding: 10px 14px; max-width: min(420px, calc(100vw - 24px));
+}
+#headerPill h1 { margin: 0; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+#headerPill .pill-toggle {
+  margin-left: auto; width: 26px; height: 26px; border-radius: 8px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--muted); font-size: 13px; transition: transform .25s, background .15s;
+}
+#headerPill .pill-toggle:hover { background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--foreground); }
+#headerPill.collapsed .pill-toggle { transform: rotate(180deg); }
+#headerPill.collapsed .pill-body { display: none; }
+#headerPill .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+#headerPill .desc { font-size: 12px; color: var(--muted); font-style: italic; margin-top: 4px; }
+#headerPill .desc:empty { display: none; }
+.progress-dots { display: inline-flex; gap: 4px; }
+.progress-dots i {
+  width: 7px; height: 7px; border-radius: 99px;
+  background: color-mix(in srgb, var(--muted) 40%, transparent); transition: background .3s;
+}
+.progress-dots i.on { background: var(--accent); }
+#headerPill .actions { display: flex; gap: 8px; margin-top: 8px; }
+#headerPill .actions:empty { display: none; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; border-radius: 10px;
+  padding: 7px 14px; font-size: 13px; font-weight: 600; transition: filter .15s, background .15s;
+}
+.btn.primary { background: var(--primary); color: var(--background); }
+.btn.primary:hover { filter: brightness(1.12); }
+.btn.secondary { background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); }
+.btn.ghost { color: var(--muted); }
+.btn.ghost:hover { color: #e05858; }
+.btn:disabled { opacity: .4; pointer-events: none; }
+
+/* ════════════════════════════════════════════════════════════════
+   Zoom cluster (bottom-right) — larger touch targets than today
+════════════════════════════════════════════════════════════════ */
+#zoomCluster {
+  position: fixed; right: 12px; bottom: 16px; z-index: 30;
+  display: flex; align-items: center; gap: 2px; border-radius: 99px; padding: 5px;
+}
+#zoomCluster button {
+  width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+  border-radius: 99px; font-size: 17px; color: var(--muted); transition: background .15s, color .15s;
+}
+#zoomCluster button:hover { color: var(--foreground); background: color-mix(in srgb, var(--primary) 15%, transparent); }
+#zoomCluster .sep { width: 1px; height: 18px; background: color-mix(in srgb, var(--border) 60%, transparent); margin: 0 3px; }
+@media (max-width: 1023px) { #zoomCluster { bottom: 88px; } }
+
+/* Re-center chip: appears when the spread is off-screen */
+#recenterChip {
+  position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%) translateY(16px);
+  z-index: 30; border-radius: 99px; padding: 8px 18px; font-size: 13px; font-weight: 600;
+  color: var(--primary); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+}
+#recenterChip.visible { opacity: 1; pointer-events: auto; transform: translateX(-50%); }
+
+/* ════════════════════════════════════════════════════════════════
+   Desktop floating card panel (right)
+════════════════════════════════════════════════════════════════ */
+#panel {
+  position: fixed; top: 68px; right: 12px; bottom: 16px; width: 360px; z-index: 30;
+  border-radius: 16px; display: flex; flex-direction: column; overflow: hidden;
+  transition: transform .3s cubic-bezier(.2, .8, .3, 1), opacity .3s;
+}
+#panel.collapsed { transform: translateX(calc(100% + 24px)); opacity: 0; pointer-events: none; }
+#panelTab {
+  position: fixed; top: 50%; right: 0; transform: translateY(-50%) translateX(100%);
+  z-index: 29; border-radius: 12px 0 0 12px; border-right: none;
+  padding: 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 700; color: var(--primary);
+  transition: transform .3s cubic-bezier(.2, .8, .3, 1);
+}
+#panelTab.visible { transform: translateY(-50%); }
+#panelTab .count {
+  background: var(--primary); color: var(--background); border-radius: 99px;
+  min-width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 11px;
+}
+.panel-head {
+  flex: none; display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px; border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  font-size: 13px; font-weight: 700;
+}
+.panel-head button { color: var(--muted); font-size: 16px; width: 30px; height: 30px; border-radius: 8px; }
+.panel-head button:hover { background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--foreground); }
+.panel-body { flex: 1; overflow-y: auto; min-height: 0; }
+.panel-foot { flex: none; border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent); padding: 12px 14px; }
+
+.spread-desc { padding: 10px 14px; font-size: 12px; color: var(--muted); background: color-mix(in srgb, var(--surface) 40%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); }
+
+.card-row {
+  display: flex; gap: 12px; padding: 12px 14px; cursor: pointer;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+  border-left: 2px solid transparent; transition: background .15s;
+}
+.card-row:hover { background: color-mix(in srgb, var(--surface) 55%, transparent); }
+.card-row.selected {
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  border-left-color: var(--primary);
+}
+.card-row .thumb {
+  flex: none; width: 44px; height: 75px; border-radius: 5px; overflow: hidden;
+  background: linear-gradient(160deg, var(--primary), var(--card-back) 70%);
+  border: 1px solid var(--border);
+}
+.card-row .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card-row.reversed .thumb img { transform: rotate(180deg); }
+.card-row .pos { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .05em; }
+.card-row .name { font-size: 14px; font-weight: 700; margin: 1px 0; }
+.card-row .name small { font-weight: 500; color: var(--muted); }
+.card-row .meaning { font-size: 12px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card-row.selected .meaning { -webkit-line-clamp: unset; }
+
+.notes-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 6px; }
+.notes-input {
+  width: 100%; min-height: 56px; resize: vertical; border-radius: 10px;
+  border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 70%, transparent);
+  color: var(--foreground); font: inherit; font-size: 13px; padding: 8px 10px;
+}
+.notes-input:focus { outline: none; border-color: var(--primary); }
+.notes-text { font-size: 13px; color: var(--foreground); white-space: pre-wrap; background: color-mix(in srgb, var(--surface) 70%, transparent); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.foot-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.section { padding: 12px 14px; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); }
+
+@media (max-width: 1023px) { #panel, #panelTab { display: none; } }
+
+/* ════════════════════════════════════════════════════════════════
+   Mobile bottom sheet
+════════════════════════════════════════════════════════════════ */
+/* Real height per snap point (not a translated full-height box), so the
+   body's scroll range always matches what is visible and every card row
+   can be reached at any snap. */
+#sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+  height: 72px; max-height: 92dvh; border-radius: 18px 18px 0 0; border-bottom: none;
+  display: none; flex-direction: column; overflow: hidden;
+  will-change: height; touch-action: none;
+}
+#sheet.animate { transition: height .3s cubic-bezier(.2, .8, .3, 1); }
+#sheet .grab { flex: none; padding: 8px 16px 4px; cursor: grab; }
+#sheet .grab-bar { width: 42px; height: 4px; border-radius: 99px; background: var(--muted); opacity: .5; margin: 0 auto 8px; }
+#sheet .grab-title { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; }
+#sheet .grab-title .hint { color: var(--muted); font-weight: 500; font-size: 12px; }
+#sheet .panel-body { touch-action: pan-y; }
+@media (max-width: 1023px) { #sheet { display: flex; } }
+
+/* ════════════════════════════════════════════════════════════════
+   Prototype chrome: screen switcher + theme toggle + toast
+════════════════════════════════════════════════════════════════ */
+/* Prototype-only chrome (dashed border + DEMO tag): in the real app these
+   are separate routes, not an in-page switcher. */
+#switcher {
+  position: fixed; left: 50%; transform: translateX(-50%); top: 68px; z-index: 45;
+  display: flex; align-items: center; border-radius: 99px; padding: 4px; gap: 2px;
+  border-style: dashed;
+}
+#switcher .demo-tag {
+  font-size: 9px; font-weight: 800; letter-spacing: .12em; color: var(--accent);
+  padding: 0 7px; text-transform: uppercase;
+}
+#switcher button { border-radius: 99px; padding: 6px 14px; font-size: 12px; font-weight: 600; color: var(--muted); }
+#switcher button.on { background: var(--primary); color: var(--background); }
+@media (max-width: 1023px) {
+  #switcher { top: auto; bottom: 16px; left: 12px; transform: none; }
+  #switcher button { padding: 6px 10px; font-size: 11px; }
+}
+
+#toast {
+  position: fixed; left: 50%; top: 120px; transform: translateX(-50%); z-index: 60;
+  border-radius: 12px; padding: 10px 18px; font-size: 13px; font-weight: 600;
+  opacity: 0; transition: opacity .25s; pointer-events: none;
+}
+#toast.visible { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div id="stage"><div id="world"></div></div>
+
+<header id="navbar">
+  <div class="logo">ARKÉ <span>✦</span> TAROT</div>
+  <div class="links"><b>Reading</b><span>Log</span><span>Cards</span><span>Settings</span><span>Help</span></div>
+  <div class="right">
+    <button id="themeToggle" class="btn secondary" style="padding:6px 12px">☾ / ☀</button>
+    <button id="navBurger" title="Menu">☰</button>
+  </div>
+</header>
+<div id="navMenu" class="glass">
+  <button>Home</button>
+  <button class="active">Reading</button>
+  <button>Log</button>
+  <button>Cards</button>
+  <button>Settings</button>
+  <button>Help</button>
+</div>
+
+<div id="switcher" class="glass">
+  <span class="demo-tag">demo</span>
+  <button data-screen="reading" class="on">Reading</button>
+  <button data-screen="free">Free spread</button>
+  <button data-screen="log">Log detail</button>
+</div>
+
+<div id="headerPill" class="glass">
+  <h1><span id="hpTitle"></span><span class="progress-dots" id="hpDots"></span>
+    <button class="pill-toggle" id="hpToggle" title="Collapse">⌃</button></h1>
+  <div class="pill-body">
+    <div class="meta" id="hpMeta"></div>
+    <div class="desc" id="hpDesc"></div>
+    <div class="actions" id="hpActions"></div>
+  </div>
+</div>
+
+<div id="zoomCluster" class="glass">
+  <button id="zIn" title="Zoom in">+</button>
+  <button id="zOut" title="Zoom out">−</button>
+  <button id="zFit" title="Fit spread">↺</button>
+  <span class="sep"></span>
+  <button id="zCopy" title="Copy as PNG">⧉</button>
+</div>
+
+<button id="recenterChip" class="glass">⌖ Re-center spread</button>
+
+<aside id="panel" class="glass">
+  <div class="panel-head"><span id="panelTitle">Cards</span><button id="panelCollapse" title="Collapse panel">»</button></div>
+  <div class="panel-body" id="panelBody"></div>
+  <div class="panel-foot" id="panelFoot"></div>
+</aside>
+<button id="panelTab" class="glass">« <span class="count" id="panelTabCount">0</span></button>
+
+<div id="sheet" class="glass">
+  <div class="grab" id="sheetGrab">
+    <div class="grab-bar"></div>
+    <div class="grab-title"><span id="sheetTitle"></span><span class="hint" id="sheetHint">swipe up</span></div>
+  </div>
+  <div class="panel-body" id="sheetBody"></div>
+</div>
+
+<div id="toast" class="glass"></div>
+
+<script>
+'use strict';
+/* ══════════════════════════════════════════════════════════════════
+   Arké Tarot — canvas-first UI prototype.
+   Design reference only; the real app renders cards on Canvas 2D.
+   See README.md next to this file for the full interaction spec.
+══════════════════════════════════════════════════════════════════ */
+
+/* ── Card data (real deck images, relative to docs/design/) ─────── */
+const IMG_BASE = '../../public/cards/';
+const DECK = {
+  ar00:'The Fool', ar01:'The Magician', ar02:'The High Priestess', ar03:'The Empress',
+  ar06:'The Lovers', ar07:'The Chariot', ar09:'The Hermit', ar10:'Wheel of Fortune',
+  ar13:'Death', ar16:'The Tower', ar17:'The Star', ar19:'The Sun', ar21:'The World',
+  Cups02:'Two of Cups', Cups10:'Ten of Cups', Swords03:'Three of Swords',
+  Wands08:'Eight of Wands', Pents09:'Nine of Pentacles', Swords13:'Queen of Swords',
+};
+const MEANING = 'New beginnings, spontaneity, a leap of faith. In this position it points to the energy currently shaping the matter at hand, and invites you to meet it with openness.';
+
+/* ── Scenes ─────────────────────────────────────────────────────── */
+const CARD_W = 140, CARD_H = 240, GAP = 40;
+const SCENES = {
+  reading: {
+    title: 'Five Card Cross', kind: 'reading',
+    desc: 'A balanced look at the heart of the matter: what stands at the centre, what crosses it, where it comes from and where it leads.',
+    positions: [
+      { id:'present',  label:'Present',   x:0,    y:0,   rot:0 },
+      { id:'challenge',label:'Challenge', x:0,    y:0,   rot:90 },
+      { id:'past',     label:'Past',      x:-220, y:0,   rot:0 },
+      { id:'future',   label:'Future',    x:220,  y:0,   rot:0 },
+      { id:'outcome',  label:'Outcome',   x:0,    y:-300, rot:0 },
+    ],
+    deck: ['ar01','Swords03','ar09','Wands08','ar17'],
+    reversedAt: [1],
+  },
+  free: {
+    title: 'Free Reading', kind: 'free',
+    desc: 'Draw as many cards as you need and arrange them freely. Drag cards to move them; tap a pile to fan it out.',
+    // A deliberate cluster (first three), a partial overlap pair, one alone.
+    cards: [
+      { id:'ar10',   label:'The situation', x:-40,  y:-20 },
+      { id:'ar16',   label:'What blocks',   x:10,   y:10 },
+      { id:'ar00',   label:'The advice',    x:55,   y:-35 },
+      { id:'Cups02', label:'Her view',      x:300,  y:-40 },
+      { id:'Swords13',label:'My view',      x:380,  y:10 },
+      { id:'ar19',   label:'Outcome',       x:-320, y:0 },
+    ],
+    extraDeck: ['ar21','ar03','Cups10','Pents09','ar06','ar07'],
+    maxCards: 12,
+  },
+  log: {
+    title: 'Past · Present · Future', kind: 'log',
+    date: 'December 14, 2026',
+    desc: 'The classic three-card line: the roots of the question, where it stands now, and where it is heading.',
+    positions: [
+      { id:'past',    label:'Past',    x:-(CARD_W+GAP), y:0, rot:0 },
+      { id:'present', label:'Present', x:0,             y:0, rot:0 },
+      { id:'future',  label:'Future',  x:CARD_W+GAP,    y:0, rot:0 },
+    ],
+    deck: ['ar13','ar02','ar21'],
+    reversedAt: [0],
+    notes: 'Asked about the move to Barcelona. The reversed Death in the past feels like the change I kept postponing last year.',
+    ai: 'This reading suggests a long resisted transformation (Death reversed) finally giving way to quiet inner clarity (The High Priestess), culminating in a sense of completion and arrival (The World). The sequence reads as permission: the cycle wants to close.',
+  },
+};
+
+/* ── DOM handles ────────────────────────────────────────────────── */
+const $ = (id) => document.getElementById(id);
+const stage = $('stage'), world = $('world');
+const isMobile = () => matchMedia('(max-width: 1023px)').matches;
+
+/* ── Viewport (pan/zoom on a CSS-transformed world div) ─────────── */
+const vp = { zoom: 1, x: 0, y: 0 };
+const ZMIN = 0.4, ZMAX = 5;
+let fitZoom = 1;
+
+function applyVP() {
+  world.style.transform = `translate(${vp.x}px, ${vp.y}px) scale(${vp.zoom})`;
+  updateRecenterChip();
+}
+function toWorld(sx, sy) { return { x: (sx - vp.x) / vp.zoom, y: (sy - vp.y) / vp.zoom }; }
+
+function contentBBox() {
+  let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9, any = false;
+  for (const el of world.children) {
+    const x = +el.dataset.x, y = +el.dataset.y;
+    if (Number.isNaN(x)) continue;
+    any = true;
+    const land = Math.abs((+el.dataset.rot || 0) % 180) > 45;
+    const hw = (land ? CARD_H : CARD_W) / 2, hh = (land ? CARD_W : CARD_H) / 2;
+    minX = Math.min(minX, x - hw); maxX = Math.max(maxX, x + hw);
+    minY = Math.min(minY, y - hh); maxY = Math.max(maxY, y + hh + 30);
+  }
+  return any ? { minX, minY, maxX, maxY } : null;
+}
+
+/* Fit accounts for the floating UI: open desktop panel on the right,
+   sheet peek + navbar on mobile. */
+function fitViewport(animate = true) {
+  const bb = contentBBox();
+  if (!bb) return;
+  const panelOpen = !isMobile() && !$('panel').classList.contains('collapsed');
+  const left = 12, top = 130;
+  const right = panelOpen ? 396 : 12;
+  const bottom = isMobile() ? 140 : 70;
+  const availW = innerWidth - left - right, availH = innerHeight - top - bottom;
+  const cw = bb.maxX - bb.minX, ch = bb.maxY - bb.minY;
+  const zoom = Math.min((availW * 0.88) / cw, (availH * 0.88) / ch, 2.2);
+  const target = {
+    zoom,
+    x: left + availW / 2 - ((bb.minX + bb.maxX) / 2) * zoom,
+    y: top + availH / 2 - ((bb.minY + bb.maxY) / 2) * zoom,
+  };
+  fitZoom = zoom;
+  animate ? animateVP(target) : (Object.assign(vp, target), applyVP());
+}
+
+let vpAnim = null;
+function animateVP(target, ms = 320) {
+  cancelAnimationFrame(vpAnim); stopMomentum();
+  const from = { ...vp }, t0 = performance.now();
+  const ease = (t) => 1 - Math.pow(1 - t, 3);
+  (function step(now) {
+    const t = Math.min(1, (now - t0) / ms), e = ease(t);
+    vp.zoom = from.zoom + (target.zoom - from.zoom) * e;
+    vp.x = from.x + (target.x - from.x) * e;
+    vp.y = from.y + (target.y - from.y) * e;
+    applyVP();
+    if (t < 1) vpAnim = requestAnimationFrame(step);
+  })(t0);
+}
+
+function zoomAt(sx, sy, factor, rubber = false) {
+  let z = vp.zoom * factor;
+  if (rubber) { // soft resistance past the limits; snapped back on release
+    if (z > ZMAX) z = ZMAX + (z - ZMAX) * 0.25;
+    if (z < ZMIN) z = ZMIN - (ZMIN - z) * 0.25;
+  } else z = Math.min(ZMAX, Math.max(ZMIN, z));
+  const r = z / vp.zoom;
+  vp.x = sx - (sx - vp.x) * r;
+  vp.y = sy - (sy - vp.y) * r;
+  vp.zoom = z;
+  applyVP();
+}
+
+function updateRecenterChip() {
+  const bb = contentBBox();
+  if (!bb) return $('recenterChip').classList.remove('visible');
+  const sx1 = bb.minX * vp.zoom + vp.x, sy1 = bb.minY * vp.zoom + vp.y;
+  const sx2 = bb.maxX * vp.zoom + vp.x, sy2 = bb.maxY * vp.zoom + vp.y;
+  const off = sx2 < 40 || sy2 < 96 || sx1 > innerWidth - 40 || sy1 > innerHeight - 40;
+  $('recenterChip').classList.toggle('visible', off);
+}
+
+/* ── Scene state ────────────────────────────────────────────────── */
+let screen = 'reading';
+let drawn = [];          // [{id, name, posLabel, reversed, x, y, rot, el}]
+let pending = [];        // positions not yet filled (fixed spreads)
+let selectedId = null;
+let fannedIds = null;    // ids currently fanned out, or null
+
+function cardSrc(id) { return IMG_BASE + id + '.jpg'; }
+
+function makeCardEl(c, deal = false) {
+  const el = document.createElement('div');
+  el.className = 'card' + (c.reversed ? ' reversed' : '') + (deal ? ' dealing' : '');
+  el.dataset.id = c.id; el.dataset.x = c.x; el.dataset.y = c.y; el.dataset.rot = c.rot || 0;
+  el.style.left = c.x + 'px'; el.style.top = c.y + 'px';
+  el.style.setProperty('--rot', (c.rot || 0) + 'deg');
+  el.style.zIndex = 10 + drawn.indexOf(c);
+  const inner = document.createElement('div');
+  inner.className = 'card-inner'; inner.dataset.name = c.name;
+  const img = document.createElement('img');
+  img.src = cardSrc(c.id); img.alt = c.name; img.draggable = false;
+  img.onerror = () => el.classList.add('img-missing');
+  inner.appendChild(img);
+  el.appendChild(inner);
+  const lab = document.createElement('div');
+  lab.className = 'card-label'; lab.textContent = c.posLabel;
+  el.appendChild(lab);
+  c.el = el;
+  world.appendChild(el);
+  return el;
+}
+
+function makePlaceholder(p) {
+  const el = document.createElement('div');
+  el.className = 'placeholder';
+  el.dataset.x = p.x; el.dataset.y = p.y; el.dataset.rot = p.rot || 0;
+  el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
+  el.style.setProperty('--rot', (p.rot || 0) + 'deg');
+  el.textContent = p.label;
+  world.appendChild(el);
+}
+
+/* ── Screen setup ───────────────────────────────────────────────── */
+function loadScreen(name) {
+  screen = name;
+  const sc = SCENES[name];
+  world.innerHTML = '';
+  drawn = []; pending = []; selectedId = null; fannedIds = null;
+
+  if (sc.kind === 'reading') {
+    pending = sc.positions.map((p, i) => ({ ...p, cardId: sc.deck[i], reversed: sc.reversedAt.includes(i) }));
+    for (const p of sc.positions) makePlaceholder(p);
+  } else if (sc.kind === 'free') {
+    for (const c of sc.cards) {
+      const card = { id: c.id, name: DECK[c.id], posLabel: c.label, reversed: false, x: c.x, y: c.y, rot: 0 };
+      drawn.push(card); makeCardEl(card);
+    }
+  } else { // log: everything already drawn
+    sc.positions.forEach((p, i) => {
+      const card = { id: sc.deck[i], name: DECK[sc.deck[i]], posLabel: p.label, reversed: sc.reversedAt.includes(i), x: p.x, y: p.y, rot: p.rot };
+      drawn.push(card); makeCardEl(card);
+    });
+  }
+  // Header pill: collapsed by default on mobile log detail (its body is tall there);
+  // expanded elsewhere, since reading/free keep their draw buttons in the body.
+  $('headerPill').classList.toggle('collapsed', isMobile() && name === 'log');
+  renderChrome();
+  requestAnimationFrame(() => fitViewport(false));
+}
+
+/* ── Draw actions ───────────────────────────────────────────────── */
+function drawNext() {
+  const p = pending.shift();
+  if (!p) return;
+  const card = { id: p.cardId, name: DECK[p.cardId], posLabel: p.label, reversed: p.reversed, x: p.x, y: p.y, rot: p.rot };
+  drawn.push(card);
+  makeCardEl(card, true);
+  renderChrome();
+  selectCard(card.id, { scrollOnly: true });
+}
+function drawAll() {
+  let i = 0;
+  (function tick() { if (pending.length) { drawNext(); if (++i < 20) setTimeout(tick, 180); } })();
+}
+function addFreeCard() {
+  const sc = SCENES.free;
+  if (drawn.length >= sc.maxCards) return;
+  const id = sc.extraDeck[(drawn.length - sc.cards.length + sc.extraDeck.length * 10) % sc.extraDeck.length];
+  const n = drawn.length + 1;
+  const card = { id, name: DECK[id], posLabel: 'Card ' + n, reversed: false,
+    x: (n % 4) * 60 - 90, y: 200 + (n % 3) * 30, rot: 0 };
+  drawn.push(card); makeCardEl(card, true);
+  renderChrome();
+}
+
+/* ── Selection, fan-out, peek ───────────────────────────────────── */
+function selectCard(id, opts = {}) {
+  selectedId = id;
+  for (const c of drawn) c.el.classList.toggle('selected', c.id === id);
+  renderPanelRows();
+  if (id && !opts.scrollOnly) {
+    if (isMobile()) sheetTo('half');
+    else if ($('panel').classList.contains('collapsed')) togglePanel(true);
+  }
+  if (!id) return;
+  // Both the desktop panel and the mobile sheet hold a copy of the row;
+  // scroll each so the interpretation is visible in whichever is shown.
+  requestAnimationFrame(() => {
+    document.querySelectorAll(`[data-row="${id}"]`).forEach((row) =>
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  });
+}
+
+function cardsAtPoint(sx, sy) {
+  return document.elementsFromPoint(sx, sy)
+    .filter((e) => e.classList?.contains('card'))
+    .map((e) => drawn.find((c) => c.el === e))
+    .filter(Boolean);
+}
+
+function fanOut(cards, sx, sy) {
+  collapseFan();
+  fannedIds = cards.map((c) => c.id);
+  const w = toWorld(sx, sy);
+  const n = cards.length;
+  const spreadW = Math.min(n * (CARD_W * 0.85), 760);
+  cards.forEach((c, i) => {
+    const t = n === 1 ? 0 : i / (n - 1) - 0.5;
+    const fx = w.x + t * spreadW - c.x;
+    const fy = w.y - CARD_H * 0.18 - Math.abs(t) * 46 - c.y;
+    c.el.classList.add('fanned');
+    c.el.style.setProperty('--fx', fx + 'px');
+    c.el.style.setProperty('--fy', fy + 'px');
+    c.el.style.setProperty('--rot', (t * 16) + 'deg');
+    c.el.style.zIndex = 500 + i;
+  });
+}
+function collapseFan() {
+  if (!fannedIds) return;
+  for (const id of fannedIds) {
+    const c = drawn.find((k) => k.id === id);
+    if (!c) continue;
+    c.el.classList.remove('fanned');
+    c.el.style.setProperty('--fx', '0px');
+    c.el.style.setProperty('--fy', '0px');
+    c.el.style.setProperty('--rot', (c.rot || 0) + 'deg');
+    c.el.style.zIndex = 10 + drawn.indexOf(c);
+  }
+  fannedIds = null;
+}
+
+let peeked = null;
+function peek(card) { unpeek(); if (card) { peeked = card; card.el.classList.add('peek'); } }
+function unpeek() { if (peeked) { peeked.el.classList.remove('peek'); peeked = null; } }
+
+/* ── Gestures (Pointer Events) ──────────────────────────────────── */
+const pointers = new Map();
+let gesture = null;     // {kind:'pan'|'card-drag'|'pinch'|'press', ...}
+let lastTap = { t: 0, x: 0, y: 0 };
+const SLOP = 8, HOLD_MS = 300;
+let momentumRAF = null;
+function stopMomentum() { cancelAnimationFrame(momentumRAF); momentumRAF = null; }
+
+stage.addEventListener('pointerdown', (e) => {
+  stage.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  stopMomentum();
+
+  if (pointers.size === 2) { // → pinch
+    clearTimeout(gesture?.holdTimer); unpeek();
+    const [a, b] = [...pointers.values()];
+    gesture = {
+      kind: 'pinch',
+      dist: Math.hypot(a.x - b.x, a.y - b.y),
+      zoom: vp.zoom,
+      mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+      pan: { x: vp.x, y: vp.y },
+    };
+    return;
+  }
+  if (pointers.size > 2 || gesture?.kind === 'pinch') return;
+
+  const hits = cardsAtPoint(e.clientX, e.clientY);
+  const card = hits[0] ?? null;
+  const g = {
+    kind: 'press', card, hits,
+    startX: e.clientX, startY: e.clientY,
+    panX: vp.x, panY: vp.y,
+    vx: 0, vy: 0, lastX: e.clientX, lastY: e.clientY, lastT: performance.now(),
+    held: false, mouse: e.pointerType === 'mouse',
+  };
+  // Touch press-hold: peek the card, and in a free spread "grab" it for dragging.
+  // (Mouse needs no hold: hover already peeks, and a drag starts once past the slop.)
+  if (card && !g.mouse) {
+    g.holdTimer = setTimeout(() => { g.held = true; peek(card); }, HOLD_MS);
+  }
+  gesture = g;
+});
+
+function startCardDrag(g, card) {
+  g.kind = 'card-drag'; g.dragCard = card;
+  card.el.classList.add('dragging', 'no-anim');
+  card.el.style.zIndex = 600;
+}
+
+stage.addEventListener('pointermove', (e) => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (!gesture) return;
+
+  if (gesture.kind === 'pinch' && pointers.size >= 2) {
+    const [a, b] = [...pointers.values()];
+    const dist = Math.hypot(a.x - b.x, a.y - b.y);
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    let z = gesture.zoom * (dist / gesture.dist);
+    if (z > ZMAX) z = ZMAX + (z - ZMAX) * 0.25;      // rubber band
+    if (z < ZMIN) z = ZMIN - (ZMIN - z) * 0.25;
+    const r = z / gesture.zoom;
+    vp.zoom = z;
+    vp.x = mid.x - (gesture.mid.x - gesture.pan.x) * r;
+    vp.y = mid.y - (gesture.mid.y - gesture.pan.y) * r;
+    applyVP();
+    return;
+  }
+
+  const dx = e.clientX - gesture.startX, dy = e.clientY - gesture.startY;
+  const moved = Math.hypot(dx, dy) > SLOP;
+
+  if (gesture.kind === 'press' && moved) {
+    clearTimeout(gesture.holdTimer);
+    // Card drag: mouse drags past the slop directly; touch only after the hold handshake.
+    if (gesture.card && screen === 'free' && !fannedIds && (gesture.mouse || gesture.held)) {
+      startCardDrag(gesture, gesture.card);
+    } else {
+      unpeek();
+      gesture.kind = 'pan';                   // otherwise one finger pans, even from a card
+      stage.classList.add('panning');
+    }
+  }
+
+  if (gesture.kind === 'pan') {
+    vp.x = gesture.panX + dx; vp.y = gesture.panY + dy;
+    const now = performance.now(), dt = Math.max(1, now - gesture.lastT);
+    gesture.vx = (e.clientX - gesture.lastX) / dt * 16;
+    gesture.vy = (e.clientY - gesture.lastY) / dt * 16;
+    gesture.lastX = e.clientX; gesture.lastY = e.clientY; gesture.lastT = now;
+    applyVP();
+  } else if (gesture.kind === 'card-drag') {
+    const w = toWorld(e.clientX, e.clientY);
+    const c = gesture.dragCard;
+    c.x = w.x; c.y = w.y;
+    c.el.style.left = c.x + 'px'; c.el.style.top = c.y + 'px';
+    c.el.dataset.x = c.x; c.el.dataset.y = c.y;
+  }
+});
+
+function endPointer(e) {
+  pointers.delete(e.pointerId);
+  if (!gesture) return;
+  if (gesture.kind === 'pinch') {
+    if (pointers.size < 2) {
+      gesture = null;
+      if (vp.zoom > ZMAX || vp.zoom < ZMIN) { // snap back from the rubber band
+        const z = Math.min(ZMAX, Math.max(ZMIN, vp.zoom));
+        const cx = innerWidth / 2, cy = innerHeight / 2, r = z / vp.zoom;
+        animateVP({ zoom: z, x: cx - (cx - vp.x) * r, y: cy - (cy - vp.y) * r }, 200);
+      }
+    }
+    return;
+  }
+
+  clearTimeout(gesture.holdTimer);
+  const g = gesture; gesture = null;
+  stage.classList.remove('panning');
+  unpeek();
+
+  if (g.kind === 'card-drag') {
+    g.dragCard.el.classList.remove('dragging', 'no-anim');
+    g.dragCard.el.style.zIndex = 10 + drawn.indexOf(g.dragCard);
+    return;
+  }
+  if (g.kind === 'pan') {
+    // momentum fling with friction decay
+    let { vx, vy } = g;
+    if (Math.hypot(vx, vy) > 3) {
+      (function fling() {
+        vx *= 0.94; vy *= 0.94;
+        vp.x += vx; vp.y += vy; applyVP();
+        if (Math.hypot(vx, vy) > 0.4) momentumRAF = requestAnimationFrame(fling);
+      })();
+    }
+    return;
+  }
+
+  /* g.kind === 'press' → a tap */
+  const now = performance.now();
+  const isDouble = now - lastTap.t < 300 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40;
+  lastTap = { t: isDouble ? 0 : now, x: e.clientX, y: e.clientY };
+
+  if (isDouble) { // double-tap: zoom in, or back to fit when already zoomed
+    if (vp.zoom > fitZoom * 1.15) fitViewport();
+    else {
+      const z = Math.min(ZMAX, vp.zoom * 2), r = z / vp.zoom;
+      animateVP({ zoom: z, x: e.clientX - (e.clientX - vp.x) * r, y: e.clientY - (e.clientY - vp.y) * r }, 260);
+    }
+    return;
+  }
+
+  if (fannedIds) { // a fan is open: pick a card or collapse
+    const hit = g.hits.find((c) => fannedIds.includes(c.id));
+    collapseFan();
+    if (hit) selectCard(hit.id);
+    else if (!g.card) selectCard(null);
+    return;
+  }
+  if (g.hits.length >= 2) { fanOut(g.hits, e.clientX, e.clientY); return; } // tap a pile → fan out
+  if (g.card) selectCard(g.card.id);
+  else selectCard(null);
+}
+stage.addEventListener('pointerup', endPointer);
+stage.addEventListener('pointercancel', endPointer);
+
+/* Desktop: hover peeks a partially covered card */
+stage.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse' || gesture || fannedIds) return;
+  const hits = cardsAtPoint(e.clientX, e.clientY);
+  if (hits.length >= 2) peek(hits[0]);
+  else unpeek();
+});
+
+/* Wheel zoom at the cursor */
+stage.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  zoomAt(e.clientX, e.clientY, 1 - e.deltaY * 0.0012);
+}, { passive: false });
+
+stage.addEventListener('dblclick', () => fitViewport());
+
+/* ── Zoom cluster + re-center ───────────────────────────────────── */
+$('zIn').onclick = () => zoomAt(innerWidth / 2, innerHeight / 2, 1.25);
+$('zOut').onclick = () => zoomAt(innerWidth / 2, innerHeight / 2, 0.8);
+$('zFit').onclick = () => fitViewport();
+$('zCopy').onclick = () => toast('Copy as PNG — prototype, not wired');
+$('recenterChip').onclick = () => fitViewport();
+addEventListener('resize', () => fitViewport(false));
+
+/* ── Floating chrome per screen ─────────────────────────────────── */
+function renderChrome() {
+  const sc = SCENES[screen];
+  $('hpTitle').textContent = sc.title;
+  // The spread description lives in the panel/sheet; the pill shows it only for a saved reading.
+  $('hpDesc').textContent = screen === 'log' ? sc.desc : '';
+
+  const dots = $('hpDots'); dots.innerHTML = '';
+  const actions = $('hpActions'); actions.innerHTML = '';
+
+  if (screen === 'reading') {
+    const total = sc.positions.length;
+    for (let i = 0; i < total; i++) dots.insertAdjacentHTML('beforeend', `<i class="${i < drawn.length ? 'on' : ''}"></i>`);
+    $('hpMeta').textContent = `${drawn.length} / ${total} cards drawn`;
+    if (pending.length) {
+      actions.innerHTML = `<button class="btn secondary" id="aDraw">Draw</button><button class="btn primary" id="aDrawAll">Draw all</button>`;
+      $('aDraw').onclick = drawNext; $('aDrawAll').onclick = drawAll;
+    }
+  } else if (screen === 'free') {
+    $('hpMeta').textContent = `${drawn.length} / ${sc.maxCards} cards`;
+    if (drawn.length < sc.maxCards) {
+      actions.innerHTML = `<button class="btn primary" id="aAdd">+ Add card</button>`;
+      $('aAdd').onclick = addFreeCard;
+    }
+  } else {
+    $('hpMeta').textContent = sc.date;
+    actions.innerHTML = `<button class="btn secondary" id="aPrompt">Copy AI prompt</button>`;
+    $('aPrompt').onclick = () => toast('Copy prompt — prototype, not wired');
+  }
+
+  $('panelTitle').textContent = screen === 'log' ? 'Saved reading' : 'Cards';
+  $('panelTabCount').textContent = drawn.length;
+  renderPanelRows();
+}
+
+function sheetPeekTitle() {
+  const sel = drawn.find((c) => c.id === selectedId);
+  if (sel) return `${sel.name} — ${sel.posLabel}`;
+  return drawn.length ? `${drawn.length} card${drawn.length > 1 ? 's' : ''} drawn` : 'No cards yet';
+}
+
+function rowsHTML() {
+  const sc = SCENES[screen];
+  let html = `<div class="spread-desc">${sc.desc}</div>`;
+  if (!drawn.length) {
+    html += `<div style="padding:40px 20px;text-align:center;color:var(--muted)">
+      <div style="font-size:28px;color:var(--accent)">✦</div>
+      <p style="font-size:13px">Draw a card to begin</p></div>`;
+  }
+  for (const c of drawn) {
+    html += `<div class="card-row ${c.id === selectedId ? 'selected' : ''} ${c.reversed ? 'reversed' : ''}" data-row="${c.id}">
+      <div class="thumb"><img src="${cardSrc(c.id)}" alt="" onerror="this.remove()"></div>
+      <div style="min-width:0">
+        <div class="pos">${c.posLabel}</div>
+        <div class="name">${c.name}${c.reversed ? ' <small>· reversed</small>' : ''}</div>
+        <div class="meaning">${MEANING}</div>
+      </div></div>`;
+  }
+  return html;
+}
+
+function footHTML() {
+  const sc = SCENES[screen];
+  if (screen === 'log') {
+    return `<div class="notes-label">Notes</div><div class="notes-text">${sc.notes}</div>
+      <div class="notes-label" style="margin-top:12px">AI interpretation</div><div class="notes-text">${sc.ai}</div>
+      <div class="foot-actions"><button class="btn ghost" onclick="toast('Delete — prototype, not wired')">Delete reading</button></div>`;
+  }
+  return `<div class="notes-label">Notes</div><textarea class="notes-input" placeholder="Your thoughts about this reading…"></textarea>
+    <div class="foot-actions">
+      <button class="btn primary" onclick="toast('Save — prototype, not wired')">Save reading</button>
+      <button class="btn secondary" onclick="toast('Copy prompt — prototype, not wired')">Copy AI prompt</button>
+    </div>`;
+}
+
+function renderPanelRows() {
+  const rows = rowsHTML();
+  $('panelBody').innerHTML = rows;
+  $('panelFoot').innerHTML = footHTML();
+  // mobile sheet: rows plus the same notes/actions at the end
+  $('sheetBody').innerHTML = rows +
+    `<div class="section" style="border-top:1px solid var(--border);border-bottom:none">${footHTML()}</div>`;
+  $('sheetTitle').textContent = sheetPeekTitle();
+  document.querySelectorAll('[data-row]').forEach((el) => {
+    el.onclick = () => selectCard(el.dataset.row === selectedId ? null : el.dataset.row, { scrollOnly: true });
+  });
+}
+
+/* ── Desktop panel collapse ─────────────────────────────────────── */
+function togglePanel(open) {
+  $('panel').classList.toggle('collapsed', !open);
+  $('panelTab').classList.toggle('visible', !open);
+  setTimeout(() => fitViewport(), 80); // re-fit: the canvas area changed
+}
+$('panelCollapse').onclick = () => togglePanel(false);
+$('panelTab').onclick = () => togglePanel(true);
+
+/* ── Mobile bottom sheet: drag + snap (peek / half / full) ──────── */
+const sheet = $('sheet');
+const SNAPS = { peek: () => 72, half: () => innerHeight * 0.5, full: () => innerHeight * 0.92 };
+let sheetPos = 'peek';
+function sheetTo(pos, animate = true) {
+  sheetPos = pos;
+  sheet.classList.toggle('animate', animate);
+  sheet.style.height = SNAPS[pos]() + 'px';
+  $('sheetHint').textContent = pos === 'peek' ? 'swipe up' : '';
+}
+let sheetDrag = null;
+$('sheetGrab').addEventListener('pointerdown', (e) => {
+  $('sheetGrab').setPointerCapture(e.pointerId);
+  sheet.classList.remove('animate');
+  sheetDrag = { startY: e.clientY, startH: SNAPS[sheetPos](), vy: 0, lastY: e.clientY, lastT: performance.now() };
+});
+$('sheetGrab').addEventListener('pointermove', (e) => {
+  if (!sheetDrag) return;
+  const h = Math.min(innerHeight * 0.92, Math.max(60, sheetDrag.startH + (sheetDrag.startY - e.clientY)));
+  sheet.style.height = h + 'px';
+  const now = performance.now(), dt = Math.max(1, now - sheetDrag.lastT);
+  sheetDrag.vy = (sheetDrag.lastY - e.clientY) / dt * 16;
+  sheetDrag.lastY = e.clientY; sheetDrag.lastT = now;
+  sheetDrag.h = h;
+});
+function sheetRelease() {
+  if (!sheetDrag) return;
+  const h = sheetDrag.h ?? SNAPS[sheetPos](), v = sheetDrag.vy;
+  sheetDrag = null;
+  const order = ['peek', 'half', 'full'];
+  let target;
+  if (Math.abs(v) > 6) { // fling: go one snap in the fling direction
+    const i = order.indexOf(sheetPos);
+    target = order[Math.min(2, Math.max(0, i + (v > 0 ? 1 : -1)))];
+  } else { // settle on the nearest snap
+    target = order.reduce((best, k) => Math.abs(SNAPS[k]() - h) < Math.abs(SNAPS[best]() - h) ? k : best, 'peek');
+  }
+  sheetTo(target);
+}
+$('sheetGrab').addEventListener('pointerup', sheetRelease);
+$('sheetGrab').addEventListener('pointercancel', sheetRelease);
+$('sheetGrab').addEventListener('click', (e) => {
+  if (Math.abs(e.clientY - (sheetDrag?.startY ?? e.clientY)) < 5 && sheetPos === 'peek') sheetTo('half');
+});
+
+/* ── Prototype chrome ───────────────────────────────────────────── */
+document.querySelectorAll('#switcher button').forEach((b) => {
+  b.onclick = () => {
+    document.querySelectorAll('#switcher button').forEach((x) => x.classList.toggle('on', x === b));
+    sheetTo('peek', false);
+    loadScreen(b.dataset.screen);
+  };
+});
+$('hpToggle').onclick = () => $('headerPill').classList.toggle('collapsed');
+$('navBurger').onclick = () => $('navMenu').classList.toggle('open');
+document.querySelectorAll('#navMenu button').forEach((b) => {
+  b.onclick = () => { $('navMenu').classList.remove('open'); toast('Navigation — prototype, not wired'); };
+});
+stage.addEventListener('pointerdown', () => $('navMenu').classList.remove('open'));
+$('themeToggle').onclick = () => {
+  const r = document.documentElement;
+  r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
+};
+let toastTimer;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg; t.classList.add('visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('visible'), 1800);
+}
+
+/* ── Boot ───────────────────────────────────────────────────────── */
+loadScreen('reading');
+sheetTo('peek', false);
+</script>
+</body>
+</html>
