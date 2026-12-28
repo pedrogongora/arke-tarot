@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useReadingStore } from '@/store';
 import { cn } from '@/lib/utils/cn';
@@ -9,13 +9,8 @@ export function ReadingNotes({ className }: { className?: string }) {
   const t = useTranslations('reading.notes');
   const notes = useReadingStore((s) => s.activeReading?.notes ?? '');
   const setNotes = useReadingStore((s) => s.setNotes);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(notes.length > 0); // open if there are notes already
   const [focusOnExpand, setFocusOnExpand] = useState(false); // not on load: it would open the phone keyboard
-
-  // Auto-expand if there's existing content
-  useEffect(() => {
-    if (notes.length > 0) setExpanded(true);
-  }, []);
 
   return (
     <div className={cn('flex flex-col', className)}>

@@ -27,6 +27,8 @@ export function RootDocument({ lang, children }: RootDocumentProps) {
       className={cn(cinzel.variable, cinzelDecorative.variable)}
       suppressHydrationWarning
     >
+      {/* App Router root layout shell: next/head does not apply here */}
+      {/* eslint-disable-next-line @next/next/no-head-element */}
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <meta name="theme-color" content="#0d0b1a" />

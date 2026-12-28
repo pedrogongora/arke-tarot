@@ -14,7 +14,7 @@ Stack: Next.js 15 App Router, React 19, TypeScript (strict), Tailwind CSS v4, Zu
 npm install
 npm run dev         # http://localhost:3000/arke-tarot  (the bare / is a 404)
 npm run type-check  # tsc --noEmit
-npm run lint        # ESLint (Next.js rules)
+npm run lint        # ESLint (Next.js rules); warnings fail too, and block deploys
 npm test            # Vitest
 npm run build       # static export to out/
 npm run check-export  # after build: every page is available offline
