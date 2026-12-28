@@ -17,7 +17,7 @@ src/app/** ──────┘                                          ├─
 ```
 src/
 ├── app/
-│   ├── (root)/                 / page: redirects to /en or /es from the browser language. Has its own root layout
+│   ├── (root)/                 / page: redirects to /en or /es: the chosen language, or the browser's. Has its own root layout
 │   ├── global-not-found.tsx    404 page in both languages
 │   ├── manifest.ts             PWA manifest
 │   ├── globals.css             Theme tokens and base styles
@@ -69,7 +69,7 @@ src/
 
 | Store | localStorage key | Contents |
 |---|---|---|
-| `useSettingsStore` | `tarot-settings` (version 1) | `UserSettings` |
+| `useSettingsStore` | `tarot-settings` (version 2) | `UserSettings` |
 | `useLogStore` | `tarot-log` (version 1) | Saved readings, newest first |
 | `useReadingStore` | not persisted | Active reading, spread, `isDirty` |
 

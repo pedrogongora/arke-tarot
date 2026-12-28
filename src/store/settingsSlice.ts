@@ -3,7 +3,7 @@
 import type { UserSettings, ThemeMode, ColorPalette, SupportedLocale } from '@/types';
 
 export const DEFAULT_SETTINGS: UserSettings = {
-  locale: 'en',
+  locale: null,
   themeMode: 'dark',
   colorPalette: 'midnight',
   reversalEnabled: true,
@@ -17,10 +17,12 @@ export interface SettingsSlice {
   setLocale: (locale: SupportedLocale) => void;
 }
 
-export const SETTINGS_VERSION = 1;
+export const SETTINGS_VERSION = 2;
 
 /**
  * Version 1 dropped the AI provider settings, which could hold an API key, and the custom palette.
+ * Version 2 made locale null until a language is chosen. Before that 'en' was the default, so a
+ * saved 'en' may not have been a choice.
  * Keeps only known fields, so nothing removed stays in localStorage.
  */
 export function migrateSettings(persisted: unknown): { settings: UserSettings } {
@@ -29,6 +31,7 @@ export function migrateSettings(persisted: unknown): { settings: UserSettings } 
     Object.entries(DEFAULT_SETTINGS).map(([key, fallback]) => [key, old[key] ?? fallback])
   ) as unknown as UserSettings;
   if ((settings.colorPalette as string) === 'custom') settings.colorPalette = DEFAULT_SETTINGS.colorPalette;
+  if (settings.locale === 'en') settings.locale = null;
   return { settings };
 }
 

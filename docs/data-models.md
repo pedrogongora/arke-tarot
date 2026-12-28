@@ -88,11 +88,11 @@ interface Reading {
 
 ## UserSettings
 
-Persisted to localStorage via Zustand's `persist` middleware. `locale` records the last language chosen; the URL decides which language is shown. Version 1 of the store dropped the old AI and custom palette fields; see `migrateSettings` in `src/store/settingsSlice.ts`. When adding a field, give it a default in `DEFAULT_SETTINGS` and raise `SETTINGS_VERSION` so existing users receive it.
+Persisted to localStorage via Zustand's `persist` middleware. `locale` is the language chosen in the app, or `null` if none was. Only the `/` redirect reads it; the URL decides which language is shown. Version 1 of the store dropped the old AI and custom palette fields, and version 2 made `locale` nullable; see `migrateSettings` in `src/store/settingsSlice.ts`. When adding a field, give it a default in `DEFAULT_SETTINGS` and raise `SETTINGS_VERSION` so existing users receive it.
 
 ```typescript
 interface UserSettings {
-  locale: 'en' | 'es';
+  locale: 'en' | 'es' | null;
   themeMode: 'light' | 'dark' | 'system';
   colorPalette: 'midnight' | 'forest' | 'crimson' | 'celestial';
   reversalEnabled: boolean;

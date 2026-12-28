@@ -31,6 +31,11 @@ describe('migrateSettings', () => {
     expect(settings).toEqual(DEFAULT_SETTINGS);
   });
 
+  it('treats a saved English locale as not chosen, because it used to be the default', () => {
+    const { settings } = migrateSettings({ settings: { locale: 'en', themeMode: 'light' } });
+    expect(settings).toEqual({ ...DEFAULT_SETTINGS, locale: null, themeMode: 'light' });
+  });
+
   it('falls back to defaults for missing or empty data', () => {
     expect(migrateSettings(null)).toEqual({ settings: DEFAULT_SETTINGS });
     expect(migrateSettings({ settings: { locale: 'es' } }).settings).toEqual({ ...DEFAULT_SETTINGS, locale: 'es' });

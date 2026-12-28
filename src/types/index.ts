@@ -56,7 +56,8 @@ export type ColorPalette = 'midnight' | 'forest' | 'crimson' | 'celestial';
 export type SupportedLocale = 'en' | 'es';
 
 export interface UserSettings {
-  locale: SupportedLocale;
+  /** The language chosen in the app, or null if none was. The URL decides which one is shown. */
+  locale: SupportedLocale | null;
   themeMode: ThemeMode;
   colorPalette: ColorPalette;
   reversalEnabled: boolean;

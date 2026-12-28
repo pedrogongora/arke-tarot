@@ -2,23 +2,25 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { routing } from '@/i18n/routing';
+import { useSettingsStore } from '@/store';
 import type { SupportedLocale } from '@/types';
-
-const SUPPORTED_LOCALES: SupportedLocale[] = ['en', 'es'];
 
 function detectLocale(): SupportedLocale {
   const langs = navigator.languages?.length ? navigator.languages : [navigator.language];
   for (const lang of langs) {
     const base = lang.split('-')[0].toLowerCase() as SupportedLocale;
-    if (SUPPORTED_LOCALES.includes(base)) return base;
+    if (routing.locales.includes(base)) return base;
   }
-  return 'en';
+  return routing.defaultLocale;
 }
 
 export default function RootPage() {
   const router = useRouter();
   useEffect(() => {
-    router.replace(`/${detectLocale()}`);
+    // The language chosen in the app, if any, comes before the browser's
+    const { locale } = useSettingsStore.getState().settings;
+    router.replace(`/${locale ?? detectLocale()}`);
   }, [router]);
   return null;
 }
