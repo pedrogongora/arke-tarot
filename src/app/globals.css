@@ -163,7 +163,14 @@ main {
   outline-offset: 2px;
 }
 
-/* Subtle dot-grid texture for the spread canvas background */
+/* Shared style of everything that floats over the canvas. Do not nest: inner blurs have no effect. */
+@utility glass {
+  background-color: color-mix(in srgb, var(--surface) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 24px rgb(0 0 0 / 0.18);
+}
+
 @utility modal-enter {
   animation: modal-enter 150ms ease-out;
 
@@ -179,6 +186,7 @@ main {
   }
 }
 
+/* Subtle dot-grid texture for the spread canvas background */
 .canvas-bg-texture {
   background-image: radial-gradient(circle, color-mix(in srgb, var(--primary) 8%, transparent) 1px, transparent 1px);
   background-size: 28px 28px;

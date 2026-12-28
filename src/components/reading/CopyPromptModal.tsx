@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { ToggleSwitch } from '@/components/ui/ToggleSwitch';
@@ -96,7 +97,8 @@ export function CopyPromptModal({ spread, drawnCards, notes, locale, onClose }: 
     }
   };
 
-  return (
+  // In <body>, because `fixed` would be relative to a floating panel that has a backdrop filter
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
       role="dialog"
@@ -167,6 +169,7 @@ export function CopyPromptModal({ spread, drawnCards, notes, locale, onClose }: 
           </Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

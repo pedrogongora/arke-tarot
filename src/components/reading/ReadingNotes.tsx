@@ -10,6 +10,7 @@ export function ReadingNotes({ className }: { className?: string }) {
   const notes = useReadingStore((s) => s.activeReading?.notes ?? '');
   const setNotes = useReadingStore((s) => s.setNotes);
   const [expanded, setExpanded] = useState(false);
+  const [focusOnExpand, setFocusOnExpand] = useState(false); // not on load: it would open the phone keyboard
 
   // Auto-expand if there's existing content
   useEffect(() => {
@@ -19,7 +20,7 @@ export function ReadingNotes({ className }: { className?: string }) {
   return (
     <div className={cn('flex flex-col', className)}>
       <button
-        onClick={() => setExpanded((e) => !e)}
+        onClick={() => { setFocusOnExpand(true); setExpanded((e) => !e); }}
         className="flex items-center justify-between w-full text-left py-0.5 group"
       >
         <span className="text-xs font-medium text-muted uppercase tracking-wide group-hover:text-foreground transition-colors">
@@ -40,7 +41,7 @@ export function ReadingNotes({ className }: { className?: string }) {
       </button>
       {expanded && (
         <textarea
-          autoFocus
+          autoFocus={focusOnExpand}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder={t('placeholder')}

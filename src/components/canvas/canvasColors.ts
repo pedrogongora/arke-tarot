@@ -2,6 +2,8 @@ export interface CanvasColors {
   primary: string;
   surface: string;
   background: string;
+  accent: string;
+  border: string;
 }
 
 let cached: { key: string; colors: CanvasColors } | null = null;
@@ -15,7 +17,13 @@ export function getCanvasColors(): CanvasColors {
     const token = (name: string) => style.getPropertyValue(name).trim();
     cached = {
       key,
-      colors: { primary: token('--primary'), surface: token('--surface'), background: token('--background') },
+      colors: {
+        primary: token('--primary'),
+        surface: token('--surface'),
+        background: token('--background'),
+        accent: token('--accent'),
+        border: token('--border'),
+      },
     };
   }
   return cached.colors;

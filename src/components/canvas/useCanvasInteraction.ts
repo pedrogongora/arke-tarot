@@ -1,330 +1,284 @@
 'use client';
 
-import { useEffect, type RefObject } from 'react';
-import type { SpreadDefinition, DrawnCard } from '@/types';
-import { spreadPositionToRect, calcCardHeight, cardContainsPoint, CARD_ASPECT } from './cardGeometry';
+import { useEffect, useRef, type RefObject } from 'react';
+import type { DrawnCard, SpreadDefinition } from '@/types';
+import { cardsAt, fanLayout, placeCard, WORLD, type Point } from './cardGeometry';
 import type { DragState } from './drawSpread';
-import type { Viewport } from './useCanvasRenderer';
+import type { FanState } from './useCanvasRenderer';
+import type { ViewportControls } from './useViewport';
+import { clampZoom, rubberBand, toWorld, zoomAt, type Viewport } from './viewport';
+
+const SLOP_PX = 8;
+const HOLD_MS = 300;
+const DOUBLE_TAP_MS = 300;
+const DOUBLE_TAP_PX = 40;
+const FLING_START_SPEED = 0.2; // px per ms
+const FLING_STALE_MS = 60; // a finger that rested before lifting does not fling
+const ZOOMED_IN = 1.15; // times the fit zoom; past this a double-tap returns to the fit
 
 interface UseCanvasInteractionOptions {
   canvasRef: RefObject<HTMLCanvasElement | null>;
-  spread: SpreadDefinition | null;
+  viewport: ViewportControls;
+  spread: SpreadDefinition;
   drawnCards: DrawnCard[];
   onCardSelect?: (cardId: string | null) => void;
   onCardDrop?: (cardId: string, normalizedX: number, normalizedY: number) => void;
-  dragRef?: RefObject<DragState | null>;
-  viewportRef?: RefObject<Viewport>;
-  fitViewportRef?: RefObject<() => void>;
+  onFit: () => void;
+  dragRef: RefObject<DragState | null>;
+  fanRef: RefObject<FanState | null>;
+  peekRef: RefObject<string | null>;
 }
 
-function getEventPos(e: MouseEvent | Touch, canvas: HTMLCanvasElement): { x: number; y: number } {
-  const rect = canvas.getBoundingClientRect();
-  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+interface OneFinger {
+  pointerId: number;
+  start: Point;
+  isMouse: boolean;
 }
 
-// Convert screen (CSS-pixel) coords to world (canvas draw) coords
-function toWorld(screenX: number, screenY: number, vp: Viewport) {
-  return {
-    x: (screenX - vp.panX) / vp.zoom,
-    y: (screenY - vp.panY) / vp.zoom,
-  };
-}
+type Gesture =
+  | { kind: 'idle' }
+  /** Pointer down, not yet known to be a tap, a pan or a card drag */
+  | (OneFinger & { kind: 'press'; hits: string[]; origin: Viewport; held: boolean })
+  | (OneFinger & { kind: 'pan'; origin: Viewport; last: Point; lastT: number; vx: number; vy: number })
+  | (OneFinger & { kind: 'card-drag'; cardId: string; grab: Point })
+  | { kind: 'pinch'; dist: number; mid: Point; origin: Viewport };
 
-function getTouchDistance(t1: Touch, t2: Touch) {
-  const dx = t1.clientX - t2.clientX;
-  const dy = t1.clientY - t2.clientY;
-  return Math.sqrt(dx * dx + dy * dy);
-}
+const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+const midpoint = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 
-function getTouchMidpoint(t1: Touch, t2: Touch, canvas: HTMLCanvasElement) {
-  const r = canvas.getBoundingClientRect();
-  return {
-    x: (t1.clientX + t2.clientX) / 2 - r.left,
-    y: (t1.clientY + t2.clientY) / 2 - r.top,
-  };
-}
+/** Mouse and touch gestures on the canvas. The full gesture table is in docs/design/README.md. */
+export function useCanvasInteraction(options: UseCanvasInteractionOptions) {
+  // Read through a ref so the listeners stay attached, and gestures survive, when props change
+  const latest = useRef(options);
+  latest.current = options;
 
-function clampZoom(z: number) { return z < 0.5 ? 0.5 : z > 5 ? 5 : z; }
+  const { canvasRef, viewport, dragRef, fanRef, peekRef } = options;
 
-export function useCanvasInteraction({
-  canvasRef,
-  spread,
-  drawnCards,
-  onCardSelect,
-  onCardDrop,
-  dragRef,
-  viewportRef,
-  fitViewportRef,
-}: UseCanvasInteractionOptions) {
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !spread) return;
+    if (!canvas) return;
+    const { viewportRef } = viewport;
 
-    const getVP = (): Viewport => viewportRef?.current ?? { zoom: 1, panX: 0, panY: 0 };
+    const pointers = new Map<number, Point>();
+    let gesture: Gesture = { kind: 'idle' };
+    let holdTimer: ReturnType<typeof setTimeout> | undefined;
+    let lastTap = { t: -Infinity, at: { x: 0, y: 0 } };
 
-    function findCardAt(screenX: number, screenY: number): string | null {
-      if (!canvas) return null;
-      const rect = canvas.getBoundingClientRect();
-      const W = rect.width;
-      const H = rect.height;
-      const cardH = calcCardHeight(W, H);
-      const cardW = cardH * CARD_ASPECT;
-      const { x: wx, y: wy } = toWorld(screenX, screenY, getVP());
-
-      for (let i = drawnCards.length - 1; i >= 0; i--) {
-        const dc = drawnCards[i];
-        if (spread?.isFreeReading && dc.canvasX != null && dc.canvasY != null) {
-          const cx = dc.canvasX * W;
-          const cy = dc.canvasY * H;
-          if (Math.abs(wx - cx) <= cardW / 2 && Math.abs(wy - cy) <= cardH / 2) return dc.card.id;
-        } else {
-          const r = spreadPositionToRect(dc.position, W, H, cardH);
-          if (cardContainsPoint(r, wx, wy)) return dc.card.id;
-        }
-      }
-      return null;
+    function pointOf(e: MouseEvent): Point {
+      const rect = canvas!.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
     }
 
-    // ── Mouse: unified down/move/up for pan, card-select, and free drag ──
+    const openFan = () => (fanRef.current?.closedAt == null ? fanRef.current : null);
 
-    type MouseMode =
-      | { kind: 'idle' }
-      | { kind: 'select'; cardId: string; startX: number; startY: number }
-      | { kind: 'free-drag'; cardId: string; startX: number; startY: number; moved: boolean }
-      | { kind: 'pan'; startX: number; startY: number; originPanX: number; originPanY: number };
+    function hitsAt(screen: Point) {
+      const { spread, drawnCards } = latest.current;
+      return cardsAt(spread, drawnCards, toWorld(screen, viewportRef.current), openFan()?.places);
+    }
 
-    let mouse: MouseMode = { kind: 'idle' };
+    function closeFan() {
+      const fan = openFan();
+      if (fan) fan.closedAt = performance.now();
+    }
 
-    function handleMouseDown(e: MouseEvent) {
-      if (e.button !== 0) return;
-      const pos = getEventPos(e, canvas!);
-      const cardId = findCardAt(pos.x, pos.y);
+    /** Drops the current gesture without selecting, dropping or flinging anything. */
+    function cancelGesture() {
+      clearTimeout(holdTimer);
+      dragRef.current = null;
+      peekRef.current = null;
+      gesture = { kind: 'idle' };
+      canvas!.style.cursor = '';
+    }
 
-      if (spread?.isFreeReading && cardId) {
-        mouse = { kind: 'free-drag', cardId, startX: pos.x, startY: pos.y, moved: false };
-        const { x: wx, y: wy } = toWorld(pos.x, pos.y, getVP());
-        if (dragRef) dragRef.current = { cardId, x: wx, y: wy };
-      } else if (cardId) {
-        mouse = { kind: 'select', cardId, startX: pos.x, startY: pos.y };
+    function startPinch() {
+      cancelGesture();
+      const [a, b] = [...pointers.values()];
+      gesture = {
+        kind: 'pinch',
+        dist: Math.max(distance(a, b), 1),
+        mid: midpoint(a, b),
+        origin: viewportRef.current,
+      };
+    }
+
+    function handlePointerDown(e: PointerEvent) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const at = pointOf(e);
+      canvas!.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, at);
+      viewport.stop();
+
+      if (pointers.size === 2) return startPinch();
+      if (pointers.size > 2) return;
+
+      const hits = hitsAt(at);
+      const isMouse = e.pointerType === 'mouse';
+      const press: Gesture = {
+        kind: 'press',
+        pointerId: e.pointerId,
+        start: at,
+        isMouse,
+        hits,
+        origin: viewportRef.current,
+        held: false,
+      };
+      gesture = press;
+      if (hits.length > 0 && !isMouse) {
+        holdTimer = setTimeout(() => {
+          press.held = true;
+          peekRef.current = hits[0];
+        }, HOLD_MS);
+      }
+    }
+
+    /** A press has moved past the slop: drag the card under it, or pan. */
+    function resolvePress(press: Extract<Gesture, { kind: 'press' }>) {
+      clearTimeout(holdTimer);
+      peekRef.current = null;
+      const { spread, drawnCards } = latest.current;
+      const card = drawnCards.find((dc) => dc.card.id === press.hits[0]);
+      const { pointerId, start, isMouse, origin } = press;
+      canvas!.style.cursor = 'grabbing';
+
+      if (card && spread.isFreeReading && !openFan() && (isMouse || press.held)) {
+        const place = placeCard(spread, card);
+        const from = toWorld(start, viewportRef.current);
+        const grab = { x: place.x - from.x, y: place.y - from.y };
+        gesture = { kind: 'card-drag', pointerId, start, isMouse, cardId: card.card.id, grab };
       } else {
-        const vp = getVP();
-        mouse = { kind: 'pan', startX: pos.x, startY: pos.y, originPanX: vp.panX, originPanY: vp.panY };
+        const lastT = performance.now();
+        gesture = { kind: 'pan', pointerId, start, isMouse, origin, last: start, lastT, vx: 0, vy: 0 };
       }
     }
 
-    function handleMouseMove(e: MouseEvent) {
-      if (!canvas) return;
-      const pos = getEventPos(e, canvas);
-
-      if (mouse.kind === 'pan') {
-        if (viewportRef) {
-          viewportRef.current.panX = mouse.originPanX + (pos.x - mouse.startX);
-          viewportRef.current.panY = mouse.originPanY + (pos.y - mouse.startY);
-        }
-      } else if (mouse.kind === 'free-drag') {
-        const dx = pos.x - mouse.startX;
-        const dy = pos.y - mouse.startY;
-        if (!mouse.moved && Math.sqrt(dx * dx + dy * dy) > 6) mouse.moved = true;
-        if (mouse.moved && dragRef) {
-          const { x: wx, y: wy } = toWorld(pos.x, pos.y, getVP());
-          // dragRef stores world-space CSS pixel coords; renderer draws at these in world space
-          dragRef.current = { cardId: mouse.cardId, x: wx, y: wy };
-        }
+    function handlePointerMove(e: PointerEvent) {
+      const at = pointOf(e);
+      if (!pointers.has(e.pointerId)) {
+        // Hovering: lift the top card of a pile
+        if (e.pointerType !== 'mouse' || gesture.kind !== 'idle') return;
+        const hits = openFan() ? [] : hitsAt(at);
+        peekRef.current = hits.length >= 2 ? hits[0] : null;
+        return;
       }
-    }
+      pointers.set(e.pointerId, at);
 
-    function handleMouseUp(e: MouseEvent) {
-      if (!canvas) return;
-      const pos = getEventPos(e, canvas);
-
-      if (mouse.kind === 'select') {
-        const dx = pos.x - mouse.startX;
-        const dy = pos.y - mouse.startY;
-        if (Math.sqrt(dx * dx + dy * dy) < 6) onCardSelect?.(mouse.cardId);
-      } else if (mouse.kind === 'free-drag') {
-        if (dragRef) dragRef.current = null;
-        if (mouse.moved) {
-          const rect = canvas.getBoundingClientRect();
-          const { x: wx, y: wy } = toWorld(pos.x, pos.y, getVP());
-          onCardDrop?.(mouse.cardId, wx / rect.width, wy / rect.height);
-        } else {
-          onCardSelect?.(mouse.cardId);
-        }
-      } else if (mouse.kind === 'pan') {
-        const dx = pos.x - mouse.startX;
-        const dy = pos.y - mouse.startY;
-        if (Math.sqrt(dx * dx + dy * dy) < 6) onCardSelect?.(null);
+      if (gesture.kind === 'pinch') {
+        const [a, b] = [...pointers.values()];
+        const zoom = rubberBand(gesture.origin.zoom * (distance(a, b) / gesture.dist), viewport.limits());
+        viewportRef.current = zoomAt(gesture.origin, zoom, gesture.mid, midpoint(a, b));
+        return;
       }
+      if (gesture.kind === 'idle' || gesture.pointerId !== e.pointerId) return;
 
-      mouse = { kind: 'idle' };
-    }
+      if (gesture.kind === 'press' && distance(at, gesture.start) > SLOP_PX) resolvePress(gesture);
 
-    // ── Touch: single-touch tap/drag, two-touch pinch-zoom/pan ───────────────
-
-    type PinchState = {
-      initDist: number;
-      initZoom: number;
-      initMidX: number;
-      initMidY: number;
-      initPanX: number;
-      initPanY: number;
-    };
-
-    type SingleTouchState = {
-      cardId: string | null;
-      startX: number;
-      startY: number;
-      moved: boolean;
-    };
-
-    let pinch: PinchState | null = null;
-    let singleTouch: SingleTouchState | null = null;
-
-    function handleTouchStart(e: TouchEvent) {
-      if (e.touches.length === 2) {
-        singleTouch = null;
-        if (dragRef) dragRef.current = null;
-        const t1 = e.touches[0];
-        const t2 = e.touches[1];
-        const vp = getVP();
-        const mid = getTouchMidpoint(t1, t2, canvas!);
-        pinch = {
-          initDist: getTouchDistance(t1, t2),
-          initZoom: vp.zoom,
-          initMidX: mid.x,
-          initMidY: mid.y,
-          initPanX: vp.panX,
-          initPanY: vp.panY,
+      if (gesture.kind === 'pan') {
+        const { origin, start, last, lastT } = gesture;
+        viewportRef.current = {
+          zoom: origin.zoom,
+          panX: origin.panX + at.x - start.x,
+          panY: origin.panY + at.y - start.y,
         };
+        const now = performance.now();
+        const dt = now - lastT;
+        if (dt > 0) {
+          // Averaged with the previous speed, because single samples are noisy
+          gesture.vx = (gesture.vx + (at.x - last.x) / dt) / 2;
+          gesture.vy = (gesture.vy + (at.y - last.y) / dt) / 2;
+          gesture.last = at;
+          gesture.lastT = now;
+        }
+      } else if (gesture.kind === 'card-drag') {
+        const world = toWorld(at, viewportRef.current);
+        dragRef.current = {
+          cardId: gesture.cardId,
+          x: world.x + gesture.grab.x,
+          y: world.y + gesture.grab.y,
+        };
+      }
+    }
+
+    function handleTap(at: Point, hits: string[]) {
+      const { onCardSelect, onFit } = latest.current;
+      const now = performance.now();
+      const isDouble = now - lastTap.t < DOUBLE_TAP_MS && distance(at, lastTap.at) < DOUBLE_TAP_PX;
+      lastTap = { t: isDouble ? -Infinity : now, at };
+
+      if (isDouble) {
+        closeFan();
+        const vp = viewportRef.current;
+        if (vp.zoom > viewport.fitZoomRef.current * ZOOMED_IN) onFit();
+        else viewport.animateTo(zoomAt(vp, clampZoom(vp.zoom * 2, viewport.limits()), at), 260);
         return;
       }
 
-      if (e.touches.length === 1) {
-        const touch = e.touches[0];
-        const pos = getEventPos(touch, canvas!);
-        const cardId = findCardAt(pos.x, pos.y);
-        singleTouch = { cardId, startX: pos.x, startY: pos.y, moved: false };
-
-        if (spread?.isFreeReading && cardId) {
-          const { x: wx, y: wy } = toWorld(pos.x, pos.y, getVP());
-          if (dragRef) dragRef.current = { cardId, x: wx, y: wy };
-        }
+      const fan = openFan();
+      if (fan) {
+        closeFan();
+        if (hits.length === 0) onCardSelect?.(null);
+        else if (fan.places.has(hits[0])) onCardSelect?.(hits[0]);
+      } else if (hits.length >= 2) {
+        // Hits are topmost first; the fan runs from the bottom card to the top one
+        const places = fanLayout([...hits].reverse(), toWorld(at, viewportRef.current));
+        fanRef.current = { places, openedAt: now, closedAt: null };
+        peekRef.current = null;
+      } else {
+        onCardSelect?.(hits[0] ?? null);
       }
     }
 
-    function handleTouchMove(e: TouchEvent) {
-      if (e.touches.length === 2 && pinch) {
-        e.preventDefault();
-        const t1 = e.touches[0];
-        const t2 = e.touches[1];
-        const dist = getTouchDistance(t1, t2);
-        const mid = getTouchMidpoint(t1, t2, canvas!);
-        const newZoom = clampZoom(pinch.initZoom * (dist / pinch.initDist));
-        const ratio = newZoom / pinch.initZoom;
+    function handlePointerUp(e: PointerEvent) {
+      if (!pointers.delete(e.pointerId)) return;
+      const ended = gesture;
 
-        if (viewportRef) {
-          viewportRef.current.zoom = newZoom;
-          // Keep the initial midpoint fixed in world space
-          viewportRef.current.panX = mid.x - (pinch.initMidX - pinch.initPanX) * ratio;
-          viewportRef.current.panY = mid.y - (pinch.initMidY - pinch.initPanY) * ratio;
-        }
+      if (ended.kind === 'pinch') {
+        cancelGesture();
+        const vp = viewportRef.current;
+        const zoom = clampZoom(vp.zoom, viewport.limits());
+        if (zoom !== vp.zoom) viewport.animateTo(zoomAt(vp, zoom, ended.mid), 200);
         return;
       }
+      if (ended.kind === 'idle' || ended.pointerId !== e.pointerId) return;
 
-      if (e.touches.length === 1 && singleTouch && !pinch) {
-        const touch = e.touches[0];
-        const pos = getEventPos(touch, canvas!);
-        const dx = pos.x - singleTouch.startX;
-        const dy = pos.y - singleTouch.startY;
-
-        if (!singleTouch.moved && Math.sqrt(dx * dx + dy * dy) > 6) singleTouch.moved = true;
-
-        if (singleTouch.moved) {
-          if (spread?.isFreeReading && singleTouch.cardId) {
-            e.preventDefault();
-            const { x: wx, y: wy } = toWorld(pos.x, pos.y, getVP());
-            if (dragRef) dragRef.current = { cardId: singleTouch.cardId, x: wx, y: wy };
-          } else if (!singleTouch.cardId) {
-            // Pan on empty area
-            e.preventDefault();
-            if (viewportRef) {
-              viewportRef.current.panX += pos.x - singleTouch.startX;
-              viewportRef.current.panY += pos.y - singleTouch.startY;
-            }
-            singleTouch.startX = pos.x;
-            singleTouch.startY = pos.y;
-          }
-        }
+      const drag = dragRef.current;
+      cancelGesture();
+      if (ended.kind === 'press') {
+        handleTap(pointOf(e), ended.hits);
+      } else if (ended.kind === 'card-drag') {
+        if (drag) latest.current.onCardDrop?.(drag.cardId, drag.x / WORLD.width, drag.y / WORLD.height);
+      } else if (performance.now() - ended.lastT < FLING_STALE_MS) {
+        if (Math.hypot(ended.vx, ended.vy) > FLING_START_SPEED) viewport.fling(ended.vx, ended.vy);
       }
     }
 
-    function handleTouchEnd(e: TouchEvent) {
-      if (e.touches.length < 2) pinch = null;
-
-      if (!singleTouch || !canvas) return;
-      const touch = e.changedTouches[0];
-      if (!touch) { singleTouch = null; return; }
-      const pos = getEventPos(touch, canvas);
-
-      if (!singleTouch.moved) {
-        onCardSelect?.(singleTouch.cardId ?? null);
-      } else if (spread?.isFreeReading && singleTouch.cardId) {
-        if (dragRef) dragRef.current = null;
-        const rect = canvas.getBoundingClientRect();
-        const { x: wx, y: wy } = toWorld(pos.x, pos.y, getVP());
-        onCardDrop?.(singleTouch.cardId, wx / rect.width, wy / rect.height);
-      }
-
-      singleTouch = null;
+    function handlePointerCancel(e: PointerEvent) {
+      if (pointers.delete(e.pointerId)) cancelGesture();
     }
 
-    // ── Wheel zoom ────────────────────────────────────────────────────────────
+    function handlePointerLeave() {
+      if (gesture.kind === 'idle') peekRef.current = null;
+    }
 
     function handleWheel(e: WheelEvent) {
       e.preventDefault();
-      const pos = getEventPos(e, canvas!);
-      const vp = getVP();
-      const oldZoom = vp.zoom;
-      const newZoom = clampZoom(oldZoom * (1 - e.deltaY * 0.001));
-      const ratio = newZoom / oldZoom;
-
-      if (viewportRef) {
-        viewportRef.current.zoom = newZoom;
-        viewportRef.current.panX = pos.x - (pos.x - vp.panX) * ratio;
-        viewportRef.current.panY = pos.y - (pos.y - vp.panY) * ratio;
-      }
+      viewport.zoomBy(Math.exp(-e.deltaY * 0.0012), pointOf(e));
     }
 
-    // ── Double-click to fit viewport ──────────────────────────────────────────
-
-    function handleDblClick() {
-      if (fitViewportRef?.current) {
-        fitViewportRef.current();
-      } else if (viewportRef) {
-        viewportRef.current.zoom = 1;
-        viewportRef.current.panX = 0;
-        viewportRef.current.panY = 0;
-      }
-    }
-
-    canvas.addEventListener('mousedown', handleMouseDown);
-    canvas.addEventListener('mousemove', handleMouseMove);
-    canvas.addEventListener('mouseup', handleMouseUp);
-    canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
-    canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
-    canvas.addEventListener('touchend', handleTouchEnd, { passive: true });
+    canvas.addEventListener('pointerdown', handlePointerDown);
+    canvas.addEventListener('pointermove', handlePointerMove);
+    canvas.addEventListener('pointerup', handlePointerUp);
+    canvas.addEventListener('pointercancel', handlePointerCancel);
+    canvas.addEventListener('pointerleave', handlePointerLeave);
     canvas.addEventListener('wheel', handleWheel, { passive: false });
-    canvas.addEventListener('dblclick', handleDblClick);
 
     return () => {
-      canvas.removeEventListener('mousedown', handleMouseDown);
-      canvas.removeEventListener('mousemove', handleMouseMove);
-      canvas.removeEventListener('mouseup', handleMouseUp);
-      canvas.removeEventListener('touchstart', handleTouchStart);
-      canvas.removeEventListener('touchmove', handleTouchMove);
-      canvas.removeEventListener('touchend', handleTouchEnd);
+      cancelGesture();
+      canvas.removeEventListener('pointerdown', handlePointerDown);
+      canvas.removeEventListener('pointermove', handlePointerMove);
+      canvas.removeEventListener('pointerup', handlePointerUp);
+      canvas.removeEventListener('pointercancel', handlePointerCancel);
+      canvas.removeEventListener('pointerleave', handlePointerLeave);
       canvas.removeEventListener('wheel', handleWheel);
-      canvas.removeEventListener('dblclick', handleDblClick);
     };
-  }, [canvasRef, spread, drawnCards, onCardSelect, onCardDrop]);
+  }, [canvasRef, viewport, dragRef, fanRef, peekRef]);
 }

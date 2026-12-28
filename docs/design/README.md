@@ -1,10 +1,20 @@
 # Canvas-first UI redesign
 
 Interactive design prototype for making the spread canvas the whole screen, with every
-other control floating above it. **This folder is design reference only** — nothing here
-ships in the app. The prototype fakes the canvas with DOM elements; the real app keeps
-its Canvas 2D renderer (`drawSpread.ts`). What this spec defines is the **layout and the
-gesture model**, to be implemented later in the real components.
+other control floating above it. **Implemented** in `SpreadStage` and the canvas hooks.
+This folder is design reference only: nothing here ships in the app. The prototype fakes
+the canvas with DOM elements; the real app uses its Canvas 2D renderer (`drawSpread.ts`).
+
+## Where the app differs from the prototype
+
+- Spreads are laid out in a fixed 4:3 world, so a portrait screen does not stretch them.
+- Zoom limits are relative to the fit zoom: 0.4× to 5×.
+- The zoom cluster moves left of the open panel, and above the sheet at peek and half.
+- Tapping the bar of an open sheet closes it. The prototype only opens it.
+- A second finger or a cancelled touch abandons a card drag. Dragged cards keep their offset
+  from the pointer.
+- Double-click is handled only as a double-tap, without the prototype's separate fit.
+- Log detail has a Back link in the header pill, and the "New" action stays.
 
 ## Viewing the prototype
 
@@ -80,7 +90,7 @@ Key change from today's `useCanvasInteraction`: **single-finger pan no longer re
 starting on empty space**. Tap-vs-pan is resolved by an 8px slop radius, and card
 dragging on touch moves behind the press-hold handshake.
 
-## Mapping to the real code (implementation checklist)
+## Mapping to the real code (original checklist)
 
 | Prototype piece | Real code to change |
 |---|---|

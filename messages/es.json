@@ -210,6 +210,7 @@
         "cancel": "Cancelar"
       }
     },
+    "drawToBegin": "Saca una carta para comenzar",
     "selectSpreadHint": "Elige una tirada para comenzar tu lectura."
   },
   "log": {
@@ -400,7 +401,7 @@
     "step1": "Ve a Nueva Lectura y elige una tirada.",
     "step2": "Saca las cartas una a una o todas a la vez.",
     "step3": "Para la tirada libre, añade cartas libremente y arrástralas para posicionarlas.",
-    "step4": "Escribe tus reflexiones en el área de notas debajo de la tirada.",
+    "step4": "Escribe tus reflexiones en el área de notas del panel de cartas. En el teléfono, desliza el panel hacia arriba para verla.",
     "step5": "Guarda la lectura en tu Registro para consultarla después.",
     "exportTitle": "Exportar tu Lectura",
     "promptTitle": "Prompt IA",
@@ -420,6 +421,19 @@
     "text": "Esta página no existe o ha cambiado de lugar.",
     "home": "Ir a la página de inicio"
   },
+  "spreadView": {
+    "cards": "Cartas",
+    "savedReading": "Lectura guardada",
+    "progress": "{drawn} / {total} cartas extraídas",
+    "cardCount": "{count, plural, one {# carta} other {# cartas}}",
+    "noCards": "Aún no hay cartas",
+    "collapseHeader": "Contraer encabezado",
+    "expandHeader": "Expandir encabezado",
+    "collapsePanel": "Contraer panel",
+    "expandPanel": "Expandir panel",
+    "openSheet": "Abrir cartas y notas",
+    "closeSheet": "Cerrar cartas y notas"
+  },
   "canvas": {
     "label": "Tirada de tarot",
     "zoomIn": "Acercar",
@@ -427,6 +441,7 @@
     "fit": "Ajustar a la tirada",
     "copyPng": "Copiar como PNG",
     "copied": "¡Copiado!",
-    "copyFailed": "No se pudo copiar"
+    "copyFailed": "No se pudo copiar",
+    "recenter": "Recentrar tirada"
   }
 }

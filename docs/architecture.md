@@ -34,21 +34,21 @@ src/
 │       └── about/              About, licences
 ├── components/
 │   ├── layout/                 RootDocument, AppShell, Navbar, ThemeSync, ThemeToggle, ArkeLogo
-│   ├── canvas/                 SpreadCanvas, drawing, image cache, renderer and interaction hooks, geometry
-│   ├── spread/                 SpreadSelector, SpreadPreview
+│   ├── canvas/                 SpreadCanvas, drawing, image cache, renderer, viewport and interaction hooks, geometry
+│   ├── spread/                 SpreadSelector, SpreadPreview, SpreadStage (reading layout), HeaderPill, CardPanel
 │   ├── card/                   CardImage, CardDetail
 │   ├── reading/                ReadingPanel, ReadingNotes, ReadingActions, CopyPromptModal
 │   ├── log/                    ReadingCard, ReadingDetail
-│   └── ui/                     Button, Modal, ToggleSwitch, LocaleSwitcher
+│   └── ui/                     Button, Modal, BottomSheet, ToggleSwitch, LocaleSwitcher, ChevronIcon
 ├── data/                       cards.ts, spreads.ts, cardImages.ts
 ├── i18n/                       next-intl routing and message loading
 ├── lib/
 │   ├── ai/                     Copy-prompt builder
 │   ├── storage/                Legacy-reading normalisation
-│   ├── hooks/                  useSwitchLocale, useResolvedTheme
+│   ├── hooks/                  useSwitchLocale, useResolvedTheme, useMediaQuery, useWindowHeight
 │   ├── metadata.ts             Metadata shared by the root layouts
 │   ├── theme.ts                Theme resolution and the no-flash script
-│   └── utils/                  cn(), shuffle/draw helpers
+│   └── utils/                  cn(), shuffle/draw helpers, sheet snapping
 ├── store/                      Slices and store hooks
 └── types/                      Shared types
 ```
@@ -92,15 +92,18 @@ src/
 
 ## Canvas
 
-`SpreadCanvas` owns the `<canvas>` and shares mutable refs with two hooks:
+Spreads are laid out in a fixed 1200×900 world (`WORLD`), whatever the screen shape. Positions and the saved `canvasX`/`canvasY` are fractions of it, and can fall outside 0–1 when a card is dragged out. The viewport maps the world to the screen.
+
+`SpreadCanvas` owns the `<canvas>` and shares mutable refs with these modules:
 
 - `useCanvasRenderer` runs a continuous `requestAnimationFrame` loop, handling device pixel ratio, the viewport and deal animation timing.
-- `useCanvasInteraction` attaches mouse, touch and wheel listeners for select, pan, zoom, pinch and free-reading drag. Movement under 6 px counts as a click.
+- `useCanvasInteraction` is one Pointer Events state machine for mouse and touch: tap, pan, pinch, card drag, hold and pile fan-out. Movement under 8 px counts as a tap.
+- `useViewport` owns pan and zoom, with animation and momentum. `viewport.ts` has the pure maths. Zoom limits are relative to the zoom that fits the spread.
 - `drawSpread.ts` draws placeholders, cards and labels. It is synchronous and the only drawing code.
 - `cardImageCache.ts` loads card images and shares them between canvases. Cards still loading are skipped until a later frame.
-- `cardGeometry.ts` has pure functions for card size, position and rotated hit-testing.
+- `cardGeometry.ts` has pure functions for card size, position, bounds, fan layout and rotated hit-testing.
 
-Viewport and drag state are refs, so changing them never re-renders React; the loop picks them up on the next frame. "Copy as PNG" (`renderSpreadSnapshot`) loads every image first, then calls the same `drawSpread` at a minimum width of 3200 px, without viewport or animation.
+Viewport, drag, fan and peek state are refs, so changing them never re-renders React; the loop picks them up on the next frame. "Copy as PNG" (`renderSpreadSnapshot`) loads every image first, then calls the same `drawSpread` at 4 px per world unit, cropped to the spread, without viewport, selection or animation.
 
 ## PWA
 

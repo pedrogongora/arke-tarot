@@ -39,30 +39,26 @@ export function LogDetailView({ readingId }: LogDetailViewProps) {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
-      <div className="mb-6">
-        <Link href={`/${locale}/log`} className="text-sm text-muted hover:text-foreground transition-colors flex items-center gap-1">
-          ← {t('back')}
-        </Link>
-      </div>
-      <ReadingDetail reading={reading} />
-
-      <div className="mt-8 pt-6 border-t border-border">
-        {confirmingDelete ? (
-          <div className="flex flex-col gap-3">
-            <p className="text-sm text-muted">{tLog('confirmDelete')}</p>
-            <div className="flex gap-2">
-              <Button variant="danger" size="sm" onClick={handleDelete}>{tLog('delete')}</Button>
-              <Button variant="secondary" size="sm" onClick={() => setConfirmingDelete(false)}>{tLog('cancel')}</Button>
+    <ReadingDetail
+      reading={reading}
+      footer={
+        <div className="px-4 py-3">
+          {confirmingDelete ? (
+            <div className="flex flex-col gap-3">
+              <p className="text-sm text-muted">{tLog('confirmDelete')}</p>
+              <div className="flex gap-2">
+                <Button variant="danger" size="sm" onClick={handleDelete}>{tLog('delete')}</Button>
+                <Button variant="secondary" size="sm" onClick={() => setConfirmingDelete(false)}>{tLog('cancel')}</Button>
+              </div>
             </div>
-          </div>
-        ) : (
-          <Button variant="ghost" size="sm" onClick={() => setConfirmingDelete(true)}
-            className="text-muted hover:text-red-500">
-            {tLog('deleteReading')}
-          </Button>
-        )}
-      </div>
-    </div>
+          ) : (
+            <Button variant="ghost" size="sm" onClick={() => setConfirmingDelete(true)}
+              className="text-muted hover:text-red-500">
+              {tLog('deleteReading')}
+            </Button>
+          )}
+        </div>
+      }
+    />
   );
 }

@@ -2,7 +2,7 @@
 
 ## App Shell
 
-`AppShell` renders the sticky `Navbar` (`h-14`, 3.5rem) above `<main>`. Full-height views subtract it: `h-[calc(100vh-3.5rem)]`. Navigation collapses into a menu below `md`. Links come from the `NAV_LINKS` array in `Navbar.tsx`; the card library is linked from Home only.
+`AppShell` renders the sticky `Navbar` (`h-14`, 3.5rem) above `<main>`. Full-height views subtract it: `h-[calc(100vh-3.5rem)]`. Navigation collapses below `md` into a floating menu, rendered beside `<header>` because a backdrop blur inside another has no effect. Links come from the `NAV_LINKS` array in `Navbar.tsx`; the card library is linked from Home only.
 
 ## Page Templates
 
@@ -36,12 +36,18 @@ Content widths: `max-w-xl` settings, `max-w-2xl` text and card detail, `max-w-3x
 
 ## Reading View Layout
 
-| Breakpoint | Layout |
-|---|---|
-| Below `lg` | Canvas on top (`44vh`), scrolling card panel beneath |
-| `lg` and up | Canvas fills the left; panel on the right (`w-80`, `xl:w-96`) |
+Active and saved readings share `SpreadStage`: the canvas fills the screen, under the navbar, and everything else floats over it in the `glass` style. The full design and gesture table are in [design/README.md](design/README.md).
 
-Notes and actions stay fixed at the bottom of the panel. Selection links both sides: choosing a card on the canvas highlights, expands and scrolls to it in the panel, through `panel-card-<cardId>` element IDs. Selecting in the panel does not highlight the card on the canvas.
+| Breakpoint | Cards, notes and actions |
+|---|---|
+| Below `lg` | `BottomSheet` with three heights: 72 px, 50% and 92% |
+| `lg` and up | `CardPanel` on the right (360 px), which collapses to a tab on the edge |
+
+- The header pill (`HeaderPill`) holds the title, progress and draw buttons. It collapses.
+- Only the panel or the sheet is mounted, because rows are found by `panel-card-<cardId>` element IDs. State that must survive a resize belongs in the view or a store.
+- The view owns the selected card. Selecting on the canvas or in the list highlights both, and the list scrolls to the card's row inside the nearest `[data-scroll-body]`.
+- `SpreadStage` passes the covered area to the canvas as `insets`, used to fit the spread and place the zoom controls.
+- `fixed` elements inside a `glass` element are positioned relative to it. Overlays opened from one must use `Modal` or a portal to `<body>`.
 
 ## Shared Components
 
@@ -49,6 +55,8 @@ Notes and actions stay fixed at the bottom of the panel. Selection links both si
 |---|---|
 | `Button` | `variant`: primary, secondary, ghost, danger. `size`: sm, md, lg |
 | `Modal` | Native `<dialog>` with `open`, `onClose`, `title`. Handles Escape and backdrop clicks |
+| `BottomSheet` | Mobile sheet; the parent holds its `snap` (`peek`, `half`, `full`) |
+| `ChevronIcon` | `direction`: down, up, left, right |
 | `ToggleSwitch` | On/off setting; wrap it in a `<label>` |
 | `CardImage` | Card art with base path, sizing and reversal. Prefer it to raw `next/image` |
 | `CardDetail` | A drawn card in its position; `compact` for list rows |

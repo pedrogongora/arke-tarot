@@ -210,6 +210,7 @@
         "cancel": "Cancel"
       }
     },
+    "drawToBegin": "Draw a card to begin",
     "selectSpreadHint": "Choose a spread to begin your reading."
   },
   "log": {
@@ -532,7 +533,7 @@
     "step1": "Go to New Reading and choose a spread.",
     "step2": "Draw cards one by one or all at once.",
     "step3": "For the Free Reading spread, add cards freely and drag them into position.",
-    "step4": "Write your reflections in the notes area below the spread.",
+    "step4": "Write your reflections in the notes area of the card panel. On a phone, swipe the panel up to see it.",
     "step5": "Save the reading to your Reading Log for future reference.",
     "exportTitle": "Exporting Your Reading",
     "promptTitle": "AI Prompt",
@@ -552,6 +553,19 @@
     "text": "This page does not exist or has moved.",
     "home": "Go to the home page"
   },
+  "spreadView": {
+    "cards": "Cards",
+    "savedReading": "Saved reading",
+    "progress": "{drawn} / {total} cards drawn",
+    "cardCount": "{count, plural, one {# card} other {# cards}}",
+    "noCards": "No cards yet",
+    "collapseHeader": "Collapse header",
+    "expandHeader": "Expand header",
+    "collapsePanel": "Collapse panel",
+    "expandPanel": "Expand panel",
+    "openSheet": "Open cards and notes",
+    "closeSheet": "Close cards and notes"
+  },
   "canvas": {
     "label": "Tarot spread",
     "zoomIn": "Zoom in",
@@ -559,6 +573,7 @@
     "fit": "Fit to spread",
     "copyPng": "Copy as PNG",
     "copied": "Copied!",
-    "copyFailed": "Copy failed"
+    "copyFailed": "Copy failed",
+    "recenter": "Re-center spread"
   }
 }
