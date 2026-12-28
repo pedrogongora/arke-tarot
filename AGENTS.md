@@ -48,6 +48,7 @@ node scripts/generate-icons.mjs   # regenerate icons from public/icon.svg
 | `src/store/` | Zustand slices; `index.ts` creates the stores and exports hooks |
 | `src/lib/` | Prompt building, legacy-reading normalisation, deck and `cn` helpers |
 | `src/types/index.ts` | Shared domain types |
+| `worker/index.ts` | Extra service worker code, bundled by next-pwa: refreshes card pages saved for offline use |
 | `messages/{en,es}.json` | All UI, spread and card text |
 | `public/cards/` | Images served by the app (flat). `original-assets/` holds the sources |
 
