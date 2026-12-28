@@ -1,6 +1,6 @@
 # Data Models
 
-All interfaces are in `src/types/index.ts`.
+Shared interfaces are in `src/types/index.ts`.
 
 ## Card
 
@@ -15,15 +15,15 @@ interface Card {
   uprightKey: string;  // i18n key e.g. 'cards.ar00.upright'
   reversedKey: string; // i18n key e.g. 'cards.ar00.reversed'
   descriptionKey: string;
-  imagePath: string;   // '/cards/ar00.jpg'
-  keywords: string[];  // English-only keywords for search
   element?: 'fire' | 'water' | 'air' | 'earth' | 'spirit';
 }
 ```
 
+The image is found from the ID with `cardImageSrc()` in `src/data/cardImages.ts`, which includes the base path. Readings saved by older versions carry extra `imagePath` and `keywords` fields on their cards; ignore them.
+
 ## SpreadPosition
 
-One position slot in a spread layout. Coordinates are normalized (0–1) within a 4:3 bounding box.
+One position slot in a spread layout. Coordinates are normalized (0–1) and mark the card centre. See [spreads.md](spreads.md#coordinates).
 
 ```typescript
 interface SpreadPosition {
@@ -48,7 +48,6 @@ interface SpreadDefinition {
   cardCount: number;      // 0 for free-reading (variable)
   positions: SpreadPosition[];
   isFreeReading: boolean;
-  previewLayout: 'linear' | 'grid' | 'cross' | 'circle' | 'free';
   minCards?: number;      // free-reading only
   maxCards?: number;
 }
@@ -63,7 +62,7 @@ interface DrawnCard {
   position: SpreadPosition;
   card: Card;
   isReversed: boolean;
-  canvasX?: number;    // pixel coords (free-reading mode only)
+  canvasX?: number;    // normalized to canvas size (free-reading mode only)
   canvasY?: number;
   userLabel?: string;  // custom label (free-reading mode only)
 }
@@ -71,12 +70,15 @@ interface DrawnCard {
 
 ## Reading
 
-A completed (or in-progress) reading session, saved to the log.
+A reading session. The active one is held in memory; saved ones go to the log.
+
+Saved readings embed complete `Card` and `SpreadPosition` objects, so later changes to IDs or message keys do not reach them. See [Renaming or Removing a Spread](spreads.md#renaming-or-removing-a-spread).
 
 ```typescript
 interface Reading {
   id: string;          // UUID v4
   spreadId: string;
+  spreadNameKey: string;  // i18n key, kept so the log can show the name
   drawnCards: DrawnCard[];
   notes: string;
   createdAt: string;   // ISO 8601
@@ -86,41 +88,27 @@ interface Reading {
 
 ## UserSettings
 
-Persisted to localStorage via Zustand's `persist` middleware.
+Persisted to localStorage via Zustand's `persist` middleware. `locale` is the language chosen in the app, or `null` if none was. Only the `/` redirect reads it; the URL decides which language is shown. Version 1 of the store dropped the old AI and custom palette fields, and version 2 made `locale` nullable; see `migrateSettings` in `src/store/settingsSlice.ts`. When adding a field, give it a default in `DEFAULT_SETTINGS` and raise `SETTINGS_VERSION` so existing users receive it.
 
 ```typescript
 interface UserSettings {
-  locale: 'en' | 'es';
+  locale: 'en' | 'es' | null;
   themeMode: 'light' | 'dark' | 'system';
-  colorPalette: 'midnight' | 'forest' | 'crimson' | 'celestial' | 'custom';
-  customPaletteHex?: { primary: string; surface: string; accent: string };
+  colorPalette: 'midnight' | 'forest' | 'crimson' | 'celestial';
   reversalEnabled: boolean;
   reversalChance: number;  // 0–1, probability a drawn card is reversed (default 0.33)
-  aiProvider: 'claude' | 'openai' | 'deepseek' | 'none';
-  aiApiKey?: string;
-  aiModel?: string;
 }
 ```
 
-## AI types
+## AIResponse
+
+Nothing creates these any more, but the log shows `Reading.aiInterpretation` if an older reading has one.
 
 ```typescript
-interface AIRequest {
-  spread: SpreadDefinition;
-  drawnCards: DrawnCard[];
-  notes: string;
-  locale: 'en' | 'es';
-}
-
 interface AIResponse {
   text: string;
-  provider: AIProviderName;
+  provider: string;
   model: string;
   generatedAt: string;
-}
-
-interface AIProvider {
-  name: AIProviderName;
-  interpret(req: AIRequest, apiKey: string, model: string): AsyncGenerator<string>;
 }
 ```

@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
-import { buildCopyPrompt } from '@/lib/ai/buildCopyPrompt';
+import { ToggleSwitch } from '@/components/ui/ToggleSwitch';
+import { buildCopyPrompt, type ResolvedCard } from '@/lib/ai/buildCopyPrompt';
 import { cn } from '@/lib/utils/cn';
 import type { DrawnCard, SpreadDefinition, SupportedLocale } from '@/types';
-import type { ResolvedCard } from '@/lib/ai/types';
 
 interface CopyPromptModalProps {
   spread: SpreadDefinition | undefined;
@@ -96,7 +97,8 @@ export function CopyPromptModal({ spread, drawnCards, notes, locale, onClose }: 
     }
   };
 
-  return (
+  // In <body>, because `fixed` would be relative to a floating panel that has a backdrop filter
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
       role="dialog"
@@ -119,7 +121,7 @@ export function CopyPromptModal({ spread, drawnCards, notes, locale, onClose }: 
           <button
             onClick={onClose}
             className="text-muted hover:text-foreground transition-colors ml-4 mt-0.5 shrink-0"
-            aria-label="Close"
+            aria-label={tAll('common.close')}
           >
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <line x1="2" y1="2" x2="16" y2="16" />
@@ -167,27 +169,7 @@ export function CopyPromptModal({ spread, drawnCards, notes, locale, onClose }: 
           </Button>
         </div>
       </div>
-    </div>
-  );
-}
-
-function ToggleSwitch({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <button
-      role="switch"
-      aria-checked={checked}
-      onClick={() => onChange(!checked)}
-      className={cn(
-        'relative w-10 h-6 rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0',
-        checked ? 'bg-primary' : 'bg-border'
-      )}
-    >
-      <span
-        className={cn(
-          'absolute top-1 left-0 w-4 h-4 bg-white rounded-full shadow transition-transform duration-200',
-          checked ? 'translate-x-5' : 'translate-x-1'
-        )}
-      />
-    </button>
+    </div>,
+    document.body
   );
 }

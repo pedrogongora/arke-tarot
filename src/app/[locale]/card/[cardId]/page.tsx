@@ -18,6 +18,8 @@ export default async function CardPage({ params }: CardPageProps) {
   const t = await getTranslations();
   const tCard = await getTranslations('card');
 
+  const keywords = t(`cards.${card.id}.keywords` as Parameters<typeof t>[0]).split(', ');
+
   const idx = CARDS.findIndex((c) => c.id === cardId);
   const prev = idx > 0 ? CARDS[idx - 1] : null;
   const next = idx < CARDS.length - 1 ? CARDS[idx + 1] : null;
@@ -60,7 +62,7 @@ export default async function CardPage({ params }: CardPageProps) {
           <div>
             <h2 className="text-xs font-semibold text-muted uppercase tracking-wide mb-2">{tCard('keywords')}</h2>
             <div className="flex flex-wrap gap-1">
-              {card.keywords.map((kw) => (
+              {keywords.map((kw) => (
                 <span key={kw} className="text-xs px-2 py-0.5 bg-surface border border-border rounded-full text-foreground">
                   {kw}
                 </span>

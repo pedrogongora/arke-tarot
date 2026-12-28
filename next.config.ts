@@ -1,45 +1,78 @@
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 import withPWAInit from '@ducanh2912/next-pwa';
+import { SPREAD_DEFINITIONS } from './src/data/spreads';
+import { routing } from './src/i18n/routing';
+
+const BASE_PATH = '/arke-tarot';
+
+// Precached so they work offline without a first visit. scripts/check-export.mjs fails if a new
+// page is missing here. Individual card pages are left out because of their size (about 25 MB).
+const OFFLINE_PAGES = [
+  `${BASE_PATH}/`,
+  ...routing.locales.flatMap((locale) =>
+    [
+      '',
+      'reading/',
+      ...SPREAD_DEFINITIONS.map((spread) => `reading/${spread.id}/`),
+      'log/',
+      'card/',
+      'settings/',
+      'help/',
+      'about/',
+    ].map((path) => `${BASE_PATH}/${locale}/${path}`)
+  ),
+];
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 const withPWA = withPWAInit({
   dest: 'public',
+  // The start URL is covered by OFFLINE_PAGES
+  cacheStartUrl: false,
+  dynamicStartUrl: false,
   cacheOnFrontEndNav: true,
   aggressiveFrontEndNavCaching: true,
   reloadOnOnline: true,
   disable: process.env.NODE_ENV === 'development',
   workboxOptions: {
     disableDevLogs: true,
+    // Requests for /en/ must reach the page rule below instead of matching en/index.html in the
+    // precache, which would show visitors the previous version after each deployment
+    directoryIndex: null,
+    manifestTransforms: [
+      (entries) => ({
+        manifest: [
+          ...entries,
+          // A null revision is replaced with the build ID by next-pwa
+          ...OFFLINE_PAGES.flatMap((page) =>
+            ['index.html', 'index.txt'].map((file) => ({ url: `${page}${file}`, revision: null, size: 0 }))
+          ),
+        ],
+        warnings: [],
+      }),
+    ],
+    // Regular expressions are tested against the full URL. Functions are copied into sw.js as
+    // text, so they cannot use anything defined outside themselves.
     runtimeCaching: [
-      // API routes — never cache AI calls
+      // Main pages: always the latest version, or the precached copy when offline.
+      // .txt files are the data Next.js loads when moving between pages.
       {
-        urlPattern: /^\/api\/.*/i,
+        urlPattern: ({ url, request, sameOrigin }) =>
+          sameOrigin &&
+          (request.mode === 'navigate' || url.pathname.endsWith('.txt')) &&
+          !/\/card\/[^/]+\//.test(url.pathname),
         handler: 'NetworkOnly',
-      },
-      // Next.js compiled assets — versioned, safe to cache forever
-      {
-        urlPattern: /^\/_next\/static\/.*/i,
-        handler: 'CacheFirst',
         options: {
-          cacheName: 'next-static',
-          expiration: {
-            maxEntries: 200,
-            maxAgeSeconds: 365 * 24 * 60 * 60,
-          },
-        },
-      },
-      // Next.js image optimizer output
-      {
-        urlPattern: /^\/_next\/image\?.*/i,
-        handler: 'StaleWhileRevalidate',
-        options: {
-          cacheName: 'next-image',
-          expiration: {
-            maxEntries: 100,
-            maxAgeSeconds: 30 * 24 * 60 * 60,
-          },
+          plugins: [
+            {
+              handlerDidError: ({ request }) => {
+                const path = new URL(request.url).pathname;
+                const file = path.endsWith('.txt') ? path : `${path.replace(/\/$/, '')}/index.html`;
+                return caches.match(file, { ignoreSearch: true });
+              },
+            },
+          ],
         },
       },
       // Tarot card images — static, cache forever
@@ -68,7 +101,7 @@ const withPWA = withPWAInit({
           cacheableResponse: { statuses: [0, 200] },
         },
       },
-      // Pages — network first so users always get the latest version
+      // Everything else, mainly card pages: available offline once visited
       {
         urlPattern: /^https?:\/\/.*/,
         handler: 'NetworkFirst',
@@ -76,8 +109,8 @@ const withPWA = withPWAInit({
           cacheName: 'pages',
           networkTimeoutSeconds: 10,
           expiration: {
-            maxEntries: 50,
-            maxAgeSeconds: 24 * 60 * 60,
+            maxEntries: 400,
+            maxAgeSeconds: 30 * 24 * 60 * 60,
           },
           cacheableResponse: { statuses: [0, 200] },
         },
@@ -88,9 +121,13 @@ const withPWA = withPWAInit({
 
 const nextConfig: NextConfig = {
   output: 'export',
-  basePath: '/arke-tarot',
+  basePath: BASE_PATH,
+  // Exports en/index.html rather than en.html, so both /en and /en/ work on GitHub Pages
+  trailingSlash: true,
+  // Next.js has no other way to build a 404 page with more than one root layout
+  experimental: { globalNotFound: true },
   env: {
-    NEXT_PUBLIC_BASE_PATH: '/arke-tarot',
+    NEXT_PUBLIC_BASE_PATH: BASE_PATH,
   },
   images: {
     unoptimized: true,

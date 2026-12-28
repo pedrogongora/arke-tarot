@@ -1,5 +1,7 @@
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 import type { Card } from '@/types';
+import { cardImageSrc } from '@/data/cardImages';
 import { cn } from '@/lib/utils/cn';
 
 interface CardImageProps {
@@ -18,8 +20,9 @@ const sizeMap = {
 };
 
 export function CardImage({ card, isReversed = false, size = 'md', className, priority = false }: CardImageProps) {
+  const t = useTranslations();
   const { width, height } = sizeMap[size];
-  const src = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}${card.imagePath}`;
+  const src = cardImageSrc(card.id);
 
   return (
     <div
@@ -32,7 +35,7 @@ export function CardImage({ card, isReversed = false, size = 'md', className, pr
     >
       <Image
         src={src}
-        alt={card.id}
+        alt={t(card.nameKey as Parameters<typeof t>[0])}
         width={width}
         height={height}
         priority={priority}

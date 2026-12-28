@@ -1,9 +1,10 @@
 'use client';
 
 import { useTranslations, useLocale } from 'next-intl';
-import { useRouter } from 'next/navigation';
 import { useSettings, useSettingsActions } from '@/store';
 import type { ThemeMode, ColorPalette, SupportedLocale } from '@/types';
+import { ToggleSwitch } from '@/components/ui/ToggleSwitch';
+import { useSwitchLocale } from '@/lib/hooks/useSwitchLocale';
 import { cn } from '@/lib/utils/cn';
 
 const THEMES: ThemeMode[] = ['light', 'dark', 'system'];
@@ -51,17 +52,9 @@ function OptionGroup<T extends string>({
 export default function SettingsPage() {
   const t = useTranslations('settings');
   const locale = useLocale();
-  const router = useRouter();
   const settings = useSettings();
-  const { setTheme, setLocale, updateSettings } = useSettingsActions();
-
-  const switchLocale = (next: SupportedLocale) => {
-    setLocale(next);
-    const path = window.location.pathname;
-    const segments = path.split('/');
-    segments[1] = next;
-    router.push(segments.join('/'));
-  };
+  const { setTheme, updateSettings } = useSettingsActions();
+  const switchLocale = useSwitchLocale();
 
   return (
     <div className="max-w-xl mx-auto px-4 sm:px-6 py-8 flex flex-col gap-8">
@@ -72,7 +65,7 @@ export default function SettingsPage() {
         <SectionTitle>{t('language.label')}</SectionTitle>
         <OptionGroup
           options={['en', 'es'] as SupportedLocale[]}
-          value={settings.locale}
+          value={locale as SupportedLocale}
           onChange={switchLocale}
           label={(v) => t(`language.${v}` as Parameters<typeof t>[0])}
         />
@@ -152,37 +145,15 @@ export default function SettingsPage() {
 
 // ── Sub-components ──────────────────────────────────────────────
 
-function ToggleSwitch({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <button
-      role="switch"
-      aria-checked={checked}
-      onClick={() => onChange(!checked)}
-      className={cn(
-        'relative w-10 h-6 rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
-        checked ? 'bg-primary' : 'bg-border'
-      )}
-    >
-      <span
-        className={cn(
-          'absolute top-1 left-0 w-4 h-4 bg-white rounded-full shadow transition-transform duration-200',
-          checked ? 'translate-x-5' : 'translate-x-1'
-        )}
-      />
-    </button>
-  );
-}
-
 const PALETTE_COLORS: Record<ColorPalette, [string, string, string]> = {
   midnight:  ['#9b8fe8', '#1a1730', '#c9a84c'],
   forest:    ['#5fa874', '#122018', '#c4874e'],
   crimson:   ['#e05858', '#2a1010', '#d4a060'],
   celestial: ['#6688dd', '#101830', '#9999ee'],
-  custom:    ['#888888', '#222222', '#aaaaaa'],
 };
 
 function PaletteSwatch({ palette }: { palette: ColorPalette }) {
-  const [primary, surface, accent] = PALETTE_COLORS[palette] ?? ['#888', '#222', '#aaa'];
+  const [primary, surface, accent] = PALETTE_COLORS[palette];
   return (
     <div className="flex gap-1">
       {[primary, surface, accent].map((color, i) => (

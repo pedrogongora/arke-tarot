@@ -2,7 +2,7 @@
 
 ## Overview
 
-Themes are driven entirely by CSS custom properties. Switching theme or palette requires only changing two HTML attributes (`data-theme`, `data-palette`) on `<html>`. No JavaScript recalculation, no class toggling on every element.
+Themes are driven entirely by CSS custom properties. Switching theme or palette requires only changing two HTML attributes (`data-theme`, `data-palette`) on `<html>`. Components need no changes. The canvas cannot use CSS classes, so it reads the same tokens through `getCanvasColors()`.
 
 ## CSS Custom Properties
 
@@ -32,6 +32,7 @@ The `@theme inline` block in `globals.css` maps these to Tailwind utility classe
   --color-foreground: var(--foreground);
   --color-muted:      var(--muted);
   --color-border:     var(--border);
+  --color-card-back:  var(--card-back);
 }
 ```
 
@@ -47,50 +48,20 @@ Four built-in palettes, each with light and dark variants:
 | `forest` | Dark green / copper — nature-grounded |
 | `crimson` | Deep red / ivory — passionate |
 | `celestial` | Indigo / silver — cosmic |
-| `custom` | User-defined primary, surface, accent colors |
 
 ## No-Flash on Load
 
-A small inline `<script>` in the root `src/app/layout.tsx` runs before React hydration:
-
-```html
-<script dangerouslySetInnerHTML={{ __html: `
-  (function() {
-    try {
-      var s = JSON.parse(localStorage.getItem('tarot-settings') || '{}');
-      var state = s.state || {};
-      var settings = state.settings || {};
-      var mode = settings.themeMode || 'dark';
-      var palette = settings.colorPalette || 'midnight';
-      if (mode === 'system') {
-        mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      }
-      document.documentElement.setAttribute('data-theme', mode);
-      document.documentElement.setAttribute('data-palette', palette);
-    } catch(e) {}
-  })();
-` }} />
-```
-
-This prevents any flash of the wrong theme on page load/reload.
+`RootDocument` renders `themeInitScript` from `src/lib/theme.ts` as an inline script. It runs before React loads, reads the saved settings and sets the two attributes. It cannot import anything, so it repeats `resolveTheme` and `applyTheme` from the same file; change them together.
 
 ## Changing Theme at Runtime
 
-The `ThemeToggle` component and settings page both call `settingsSlice.updateSettings({ themeMode, colorPalette })`. The slice setter also updates `document.documentElement` attributes directly:
+`ThemeToggle` and the settings page call `setTheme(mode, palette?)` from `useSettingsActions()`, which only updates the store. `ThemeSync`, mounted in `AppShell`, then sets the attributes on `<html>`. It also does so on mount, because changing language remounts `<html>`.
 
-```typescript
-document.documentElement.setAttribute('data-theme', resolvedMode);
-document.documentElement.setAttribute('data-palette', palette);
-```
+`useResolvedTheme()` returns the theme on screen, `light` or `dark`. In `system` mode it follows the operating system while the page is open. Use it, not `themeMode`, when a component needs to know which theme is showing.
 
-## Custom Palette
+## Adding a Palette
 
-When `colorPalette === 'custom'`, three CSS custom properties are set as inline styles on `document.documentElement`:
-
-```typescript
-document.documentElement.style.setProperty('--primary', customPaletteHex.primary);
-document.documentElement.style.setProperty('--surface', customPaletteHex.surface);
-document.documentElement.style.setProperty('--accent', customPaletteHex.accent);
-```
-
-These override the palette-specific values because inline styles have higher specificity than `[data-palette]` selectors.
+1. Add light and dark token blocks to `src/app/globals.css`, defining all eight tokens
+2. Add the name to `ColorPalette` in `src/types/index.ts`
+3. Add it to `PALETTES` and `PALETTE_COLORS` in `src/app/[locale]/settings/page.tsx`
+4. Add `settings.palette.<name>` to both message files

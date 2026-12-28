@@ -14,9 +14,7 @@ export default async function ReadingPage({ params }: ReadingPageProps) {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
       <h1 className="text-2xl font-bold text-foreground mb-2">{t('selectSpread')}</h1>
-      <p className="text-sm text-muted mb-6">
-        Choose a spread to begin your reading.
-      </p>
+      <p className="text-sm text-muted mb-6">{t('selectSpreadHint')}</p>
       <SpreadSelector spreads={SPREAD_DEFINITIONS} />
     </div>
   );

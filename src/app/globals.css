@@ -115,19 +115,6 @@
   --card-back:  #101830;
 }
 
-/* ══════════════════════════════════════════════════════════════════
-   CUSTOM PALETTE (values set via JS inline styles on :root)
-══════════════════════════════════════════════════════════════════ */
-:root[data-palette="custom"] {
-  --background: #0d0b1a;
-  --surface:    #1a1730;
-  --foreground: #e8e6f5;
-  --muted:      #8a87aa;
-  --border:     #2d2a48;
-  --card-back:  #1a1730;
-  /* --primary, --accent, --surface can be overridden via inline style */
-}
-
 /* ── Base styles ───────────────────────────────────────────────── */
 *,
 *::before,
@@ -174,6 +161,29 @@ main {
 :focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+/* Shared style of everything that floats over the canvas. Do not nest: inner blurs have no effect. */
+@utility glass {
+  background-color: color-mix(in srgb, var(--surface) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 24px rgb(0 0 0 / 0.18);
+}
+
+@utility modal-enter {
+  animation: modal-enter 150ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes modal-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
 }
 
 /* Subtle dot-grid texture for the spread canvas background */

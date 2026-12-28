@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils/cn';
 
 interface ModalProps {
@@ -12,6 +13,7 @@ interface ModalProps {
 }
 
 export function Modal({ open, onClose, title, children, className }: ModalProps) {
+  const t = useTranslations('common');
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -42,10 +44,10 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
         if (e.target === dialogRef.current) onClose();
       }}
       className={cn(
-        'w-full max-w-md p-0 rounded-xl shadow-2xl',
+        'm-auto w-full max-w-md p-0 rounded-xl shadow-2xl', // m-auto: Tailwind resets the margin that centres dialogs
         'bg-surface text-foreground border border-border',
         'backdrop:bg-black/60 backdrop:backdrop-blur-sm',
-        'open:animate-in open:fade-in-0 open:zoom-in-95',
+        'open:modal-enter',
         className
       )}
     >
@@ -56,7 +58,7 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
             <button
               onClick={onClose}
               className="text-muted hover:text-foreground transition-colors p-1 rounded"
-              aria-label="Close"
+              aria-label={t('close')}
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

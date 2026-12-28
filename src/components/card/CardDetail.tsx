@@ -25,6 +25,9 @@ export function CardDetail({ drawnCard, compact = false }: CardDetailProps) {
     ? t(position.descriptionKey as Parameters<typeof t>[0])
     : '';
 
+  // Looked up by ID: readings saved by older versions hold English keywords on the card itself
+  const keywords = t(`cards.${card.id}.keywords` as Parameters<typeof t>[0]).split(', ');
+
   if (compact) {
     return (
       <div className="flex gap-3 px-3 py-2.5 items-start">
@@ -96,15 +99,13 @@ export function CardDetail({ drawnCard, compact = false }: CardDetailProps) {
           </p>
 
           {/* Keywords */}
-          {card.keywords.length > 0 && (
-            <div className="flex flex-wrap gap-1 mt-2">
-              {card.keywords.slice(0, 4).map((kw) => (
-                <span key={kw} className="text-xs px-1.5 py-0.5 bg-surface rounded text-muted border border-border">
-                  {kw}
-                </span>
-              ))}
-            </div>
-          )}
+          <div className="flex flex-wrap gap-1 mt-2">
+            {keywords.map((kw) => (
+              <span key={kw} className="text-xs px-1.5 py-0.5 bg-surface rounded text-muted border border-border">
+                {kw}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
     </div>

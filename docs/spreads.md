@@ -2,58 +2,70 @@
 
 ## How It Works
 
-All spreads are defined as `SpreadDefinition` objects in `src/data/spreads.ts`. The canvas renderer, reading panel, and AI layer all operate generically on `SpreadDefinition` — there are no spread-specific code paths anywhere else in the app.
+Spreads are `SpreadDefinition` objects in `src/data/spreads.ts`. The canvas, reading panel, selector preview and prompt builder work from the definition, so fixed spreads need no code of their own. Free Reading is the one exception: components branch on `isFreeReading`.
 
-## Adding a New Spread
+## Predefined Spreads
 
-Add one object to the `SPREAD_DEFINITIONS` array in `src/data/spreads.ts`. Then add the translation keys to `messages/en.json` and `messages/es.json`. No other files need to change.
+| id | Cards |
+|---|---|
+| `one-card` | 1 |
+| `two-card` | 2 |
+| `three-card-ppf` | 3 |
+| `three-card-sao` | 3 |
+| `celtic-cross` | 10 |
+| `horseshoe` | 7 |
+| `zodiac` | 12 |
+| `yearly-calendar` | 13 |
+| `free-reading` | 1–78 |
+
+Selector previews are drawn from `positions`.
+
+## Adding a Fixed Spread
+
+1. Add an object to `SPREAD_DEFINITIONS`. Array order is display order.
+2. Add the name, description and position text to `messages/en.json` and `messages/es.json`.
+
+The selector, static routes and canvas pick it up automatically.
 
 ```typescript
 {
-  id: 'my-new-spread',          // URL-safe slug, becomes /reading/my-new-spread
+  id: 'my-new-spread',          // becomes /reading/my-new-spread; permanent once released
   nameKey: 'spreads.myNewSpread.name',
   descriptionKey: 'spreads.myNewSpread.description',
-  cardCount: 3,
+  cardCount: 1,                 // must equal positions.length
   isFreeReading: false,
-  previewLayout: 'linear',
   positions: [
     {
-      id: 'pos-1',
-      labelKey: 'spreads.myNewSpread.positions.pos1',
-      descriptionKey: 'spreads.myNewSpread.positions.pos1Desc',
-      x: 0.2, y: 0.5           // normalized 0–1 within a 4:3 bounding box
+      id: 'focus',              // unique within the spread
+      labelKey: 'spreads.myNewSpread.positions.focus',
+      descriptionKey: 'spreads.myNewSpread.positions.focusDesc',
+      x: 0.5, y: 0.5
     },
-    // ...
   ]
 }
 ```
 
-## Coordinate System
+Cards are dealt in `positions` order. Labels are drawn under cards on the canvas, so keep them short.
 
-Position coordinates are normalized in a 4:3 bounding box:
-- `x: 0` = left edge, `x: 1` = right edge
-- `y: 0` = top edge, `y: 1` = bottom edge
-- `x: 0.5, y: 0.5` = center
+## Coordinates
 
-`cardGeometry.ts` maps these to actual canvas pixels at render time, accounting for card size, padding, and canvas dimensions.
+`x` and `y` run from 0 to 1 and mark the card's **centre**; `0,0` is the top left. `cardGeometry.ts` multiplies them by the canvas's actual width and height with no padding, so the layout stretches with the canvas. The 4:3 box applies only to the selector preview. `SpreadCanvas` then zooms and pans so the whole spread fits.
 
-## Special Position: Rotation
+`rotation` is in degrees; Celtic Cross uses 90 for the crossing card. Reversed cards get an extra 180° at draw time from `isReversed`, so do not encode reversal in a position.
 
-The `rotation` field (degrees) rotates a card in the canvas. The Celtic Cross uses `rotation: 90` for the crossing card. Cards rotated 180° are visually reversed (for reversed card display).
+## Free Reading
 
-## Free Reading Spreads
+`free-reading` has `cardCount: 0`, no positions, and `minCards`/`maxCards` (only `maxCards` is enforced). Each card receives:
 
-Free Reading spreads have `isFreeReading: true`, `cardCount: 0`, and an empty `positions: []` array. The user places cards freely on the canvas. Each placed card stores its pixel coordinates (`canvasX`, `canvasY`) and optionally a custom label.
+- a synthetic `SpreadPosition` whose ID is the card ID and whose message keys are empty strings
+- `canvasX` and `canvasY`, normalised 0–1 (not pixels) and updated on drag; dragging can take them outside that range
+- `userLabel`, falling back to the translated "Add Card" text if left blank
 
-## Predefined Spreads
+Code that handles positions must allow for empty `labelKey` and `descriptionKey`.
 
-| id | Cards | Layout |
-|---|---|---|
-| `one-card` | 1 | linear |
-| `two-card` | 2 | linear |
-| `three-card-ppf` | 3 | linear |
-| `three-card-sao` | 3 | linear |
-| `celtic-cross` | 10 | cross |
-| `zodiac` | 12 | circle |
-| `yearly-calendar` | 13 | circle |
-| `free-reading` | variable | free |
+## Renaming or Removing a Spread
+
+Saved readings store `spreadId`, `spreadNameKey` and full position objects.
+
+- **Rename:** extend `normalizeLegacyReading` in `src/lib/storage/readingLog.ts` and raise the `version` in the log store, updating its `migrate` condition. The `constellation` → `free-reading` rename is the example.
+- **Remove:** keep the message keys. The log still shows such readings, without a canvas, but needs the text.
